@@ -1,5 +1,5 @@
 // Offline-Cache für Aktien-Swipe. Bei Änderungen an den App-Dateien VERSION erhöhen.
-const VERSION = "aktien-swipe-v2";
+const VERSION = "aktien-swipe-v5";
 const FONT = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap";
 const FILES = ["./", "index.html", "data.js", "data2.js", "extra.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
