@@ -4,3 +4,7 @@ name = "aktien-swipe"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
+
+# Speicher für die Freundeslisten. Ohne "id" legt Cloudflare ihn beim nächsten Build automatisch an.
+[[kv_namespaces]]
+binding = "LISTS"
