@@ -21,6 +21,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button,select{font:inherit;color:inherit}
+/* Kein Doppeltipp-Zoom auf dem Handy, kein grauer Tipp-Blitz */
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@supports not (overflow:clip){main{overflow-x:hidden}}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
 header{background:var(--night);color:#fff;padding:18px clamp(16px,4vw,40px) 22px}
@@ -40,7 +43,7 @@ header p{margin:4px 0 0;color:#aeb6c4;font-size:16px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 select{flex:none;min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;font-weight:600;cursor:pointer}
 
-main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;overflow-x:clip;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
 .stage{display:grid;justify-items:center;gap:20px;background:var(--soft);border-radius:28px;padding:28px 16px 24px;transition:background .25s}
 .stage.y{background:color-mix(in srgb,var(--green) 16%,var(--soft))}
@@ -146,9 +149,9 @@ aside .tools .btn{font-size:14px}
 .opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
 .opts.two .opt{justify-content:center;align-items:center;text-align:center;font-weight:700;min-height:60px}
 .qhead.duel{background:var(--night);color:#fff}
-.qcard.good{animation:pop .45s ease}.qcard.miss{animation:shake .4s ease}
-@keyframes pop{40%{transform:scale(1.025)}}
-@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.qcard.good{animation:glowok .8s ease}.qcard.miss{animation:glowbad .8s ease}
+@keyframes glowok{30%{box-shadow:0 0 0 5px color-mix(in srgb,var(--green) 45%,transparent)}}
+@keyframes glowbad{30%{box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 40%,transparent)}}
 .streak{display:inline-block;background:var(--amber);color:#111;font-weight:800;font-size:13px;border-radius:99px;padding:0 9px;margin-left:4px}
 .qres .fz{color:var(--mut);font-size:14px}
 .qsum .qbody{text-align:center;justify-items:center;padding:24px 18px}
@@ -156,7 +159,7 @@ aside .tools .btn{font-size:14px}
 .stars{font-size:44px;letter-spacing:6px;line-height:1;color:var(--line)}.stars .on{color:var(--amber)}
 .big2{margin:0;font-size:18px}.big2 b{font-size:34px}
 .qsum .small{margin:0;color:var(--mut);font-size:14px}
-.lvup{background:linear-gradient(90deg,var(--amber),#ffd166);color:#111;border-radius:14px;padding:10px 14px;font-weight:600;animation:pop .5s ease}.lvup b{font-weight:800}.lvup small{font-size:13px}
+.lvup{background:linear-gradient(90deg,var(--amber),#ffd166);color:#111;border-radius:14px;padding:10px 14px;font-weight:600;animation:glowok .8s ease}.lvup b{font-weight:800}.lvup small{font-size:13px}
 .qcard{border:2px solid var(--ink);border-radius:24px;overflow:hidden;background:var(--card)}
 .qhead{background:var(--c);color:var(--f);display:flex;align-items:center;gap:14px;padding:18px;border-bottom:10px solid var(--night)}
 .qhead svg{width:60px;height:60px;flex:none}
