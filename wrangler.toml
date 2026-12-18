@@ -1,6 +1,6 @@
 # Cloudflare-Worker für Live-Kurse und News.
 # Cloudflare baut ihn bei jedem Push auf main automatisch (Deploy-Befehl: npx wrangler deploy).
 name = "aktien-swipe"
-main = "live-worker/worker.js"
+main = "worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
