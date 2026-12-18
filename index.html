@@ -75,7 +75,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:28px
 .srcs li.main::before{background:var(--cc)}
 .srcs strong{display:block;font-size:16px;line-height:1.25}
 .srcs span{font-size:14px;color:var(--mut);line-height:1.35;display:block}
-.srcs li.main strong::after{content:"Hauptquelle";margin-left:8px;font-size:12px;font-weight:600;background:var(--amber);color:#111;padding:1px 8px;border-radius:99px;vertical-align:2px;white-space:nowrap}
+.srcs li.main strong::after{content:"Hauptquelle";display:inline-block;line-height:1.5;margin-left:8px;font-size:12px;font-weight:600;background:var(--amber);color:#111;padding:1px 8px;border-radius:99px;vertical-align:2px;white-space:nowrap}
 .foot{padding:10px 20px 14px;font-size:15px;font-weight:600;border-top:2px solid var(--line)}
 .stamp{position:absolute;top:26px;padding:2px 14px;border:5px solid;border-radius:12px;font-weight:800;font-size:30px;opacity:0;z-index:5;pointer-events:none;background:#fff}
 .stamp.yes{left:20px;color:var(--green);transform:rotate(-14deg)}
@@ -128,9 +128,30 @@ aside .tools .btn{font-size:14px}
 .bar{display:block;height:8px;border-radius:4px;background:var(--line);margin:4px 0 3px;overflow:hidden}
 .bar b{display:block;height:100%;background:var(--cc);border-radius:4px}
 .quiz{width:min(100%,500px);display:grid;gap:14px}
-.qscore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.qscore div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 8px;text-align:center;font-size:13px;color:var(--mut)}
-.qscore b{display:block;font-size:22px;color:var(--ink);line-height:1.15}
+.qtop{display:grid;gap:8px}
+.qlv{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;display:grid;gap:6px}
+.qlvt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.qlvt b{font-size:17px}.qlvt span{font-size:13px;color:var(--mut)}
+.qxp{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.qxp b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--amber),var(--green));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
+.qchips>span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:2px 10px}.qchips>span b{color:var(--ink)}
+.qchips .qsrc{margin-left:auto;display:flex;padding:2px;gap:2px}
+.qsrc button{border:0;background:none;border-radius:99px;padding:2px 10px;font-weight:700;font-size:13px;cursor:pointer;min-height:28px}
+.qsrc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.qsrc button:disabled{opacity:.4;cursor:default}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opts.two .opt{justify-content:center;align-items:center;text-align:center;font-weight:700;min-height:60px}
+.qhead.duel{background:var(--night);color:#fff}
+.qcard.good{animation:pop .45s ease}.qcard.miss{animation:shake .4s ease}
+@keyframes pop{40%{transform:scale(1.025)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.streak{display:inline-block;background:var(--amber);color:#111;font-weight:800;font-size:13px;border-radius:99px;padding:0 9px;margin-left:4px}
+.qres .fz{color:var(--mut);font-size:14px}
+.qsum .qbody{text-align:center;justify-items:center;padding:24px 18px}
+.qsum h2{margin:0;font-size:28px;line-height:1.1}
+.stars{font-size:44px;letter-spacing:6px;line-height:1;color:var(--line)}.stars .on{color:var(--amber)}
+.big2{margin:0;font-size:18px}.big2 b{font-size:34px}
+.qsum .small{margin:0;color:var(--mut);font-size:14px}
+.lvup{background:linear-gradient(90deg,var(--amber),#ffd166);color:#111;border-radius:14px;padding:10px 14px;font-weight:600;animation:pop .5s ease}.lvup b{font-weight:800}.lvup small{font-size:13px}
 .qcard{border:2px solid var(--ink);border-radius:24px;overflow:hidden;background:var(--card)}
 .qhead{background:var(--c);color:var(--f);display:flex;align-items:center;gap:14px;padding:18px;border-bottom:10px solid var(--night)}
 .qhead svg{width:60px;height:60px;flex:none}
@@ -246,8 +267,49 @@ aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
   .tabs button svg{width:26px;height:26px}
   .tabs button[aria-current=page]{color:#fff;background:#1f2530}
   .tabs button[aria-current=page] svg{color:var(--amber)}
+  /* Kompaktere Kopfzeile und Filter, damit die Karte den Bildschirm nutzt */
+  header{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:10px}
+  .metro{margin-top:8px;height:6px}.metro .track,.metro .fill{top:0;height:6px}.metro .stn,.metro .end{display:none}
+  .filters{padding:8px 10px 0;gap:6px}
+  .chip,select{min-height:40px;padding:0 14px;font-size:15px}
+  main{padding:8px 10px calc(76px + env(safe-area-inset-bottom))}
+  .stage{padding:10px;gap:24px;border-radius:22px}
+  .tabs{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .tabs button{min-height:48px}
+  .big{width:58px;height:58px}.big svg{width:26px;height:26px}
+  /* Karte: volle Breite, Höhe wird per Skript an den freien Platz angepasst */
+  .deck{width:100%;max-width:460px;aspect-ratio:auto;height:var(--dh,min(130vw,calc(100svh - 300px)));container-type:size}
+  .face{border-radius:22px}
+  .band{flex:1 1 auto;height:auto;min-height:26cqh;border-bottom-width:8px}
+  .band .hero{width:min(30cqw,24cqh);margin-top:18px}
+  .body{flex:0 1 auto;padding:12px 16px 12px;overflow:hidden}
+  .body h2{font-size:clamp(24px,8.5cqw,32px)}
+  .pitch{font-size:clamp(15px,4.7cqw,18px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+  .top{flex:none;border-bottom-width:8px}
+  .facts{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .facts span{flex:none;white-space:nowrap}
+  .srcs{min-height:0;padding-top:8px}
+  .foot{flex:none}
+  .stamp{font-size:24px;top:18px}
+  /* Quiz etwas kompakter */
+  .qhead{padding:14px 16px}.qhead svg{width:46px;height:46px}.qhead h2{font-size:24px}
+  .qbody{padding:14px 14px 16px}.qbody h3{font-size:18px}
+  /* Detailansicht: Karte so hoch wie ihr Inhalt, Ansicht scrollt als Ganzes */
+  .ov{padding:20px 10px calc(20px + env(safe-area-inset-bottom))}
+  .ov .cardbox{aspect-ratio:auto}
+  .ov .cardbox .face{position:relative;inset:auto}
+  .ov .cardbox .srcs{overflow:visible}
+  .ov .cardbox .facts{flex-wrap:wrap}
+  .ov .close{top:-12px;right:-4px}
+  .qlv{padding:8px 12px;gap:4px}.qlvt b{font-size:15px}.qlvt span{font-size:12px}.qxp{height:8px}
+  .qchips{flex-wrap:nowrap;font-size:12px;gap:5px}.qchips>span{padding:2px 8px;white-space:nowrap}
+  .qsrc button{padding:2px 8px;font-size:12px}
+  .opts.two .opt b{display:none}
+  .quiz{gap:10px}
 }
-@media(prefers-reduced-motion:reduce){.card,.inner,.metro *{transition:none}}
+@media(max-width:420px){.qchips .rk{display:none}}
+@media(max-width:360px){header h1{font-size:20px}.stats{gap:10px}.stats b{font-size:16px}.hrow{gap:8px 12px}}
+@media(prefers-reduced-motion:reduce){.card,.inner,.metro *,.qxp b{transition:none}.qcard{animation:none!important}}
 </style>
 </head>
 <body>
@@ -353,7 +415,7 @@ if(!st||!Array.isArray(st.queue)){
   try{const o=JSON.parse(localStorage.getItem("aktienSwipe.v1"));if(o&&Array.isArray(o.liked))st.liked=o.liked.map(k=>S[k]&&S[k].t).filter(Boolean),st.liked.forEach(t=>st.seen[t]=1)}catch(e){}
 }
 st.liked=st.liked.filter(t=>BY[t]);st.queue=(st.queue||[]).filter(t=>BY[t]);
-st.notes=st.notes||{};st.quiz=st.quiz||{n:0,ok:0,streak:0,best:0};st.mode=st.mode==="quiz"?"quiz":"swipe";
+st.notes=st.notes||{};st.quiz=st.quiz||{n:0,ok:0,streak:0,best:0};if(st.quiz.xp==null)st.quiz.xp=st.quiz.ok*10;st.quiz.rd=st.quiz.rd||{i:0,ok:0,xp:0};st.quiz.bestRd=st.quiz.bestRd||0;st.mode=st.mode==="quiz"?"quiz":"swipe";
 const match=x=>(st.reg==="all"||x.r===st.reg)&&(st.sec==="all"||x.sk===st.sec);
 const build=()=>{st.queue=shuffle(S.filter(x=>match(x)&&!(x.t in st.seen)).map(x=>x.t))};
 if(!st.queue.length)build();else{const q=new Set(st.queue),ex=S.filter(x=>match(x)&&!(x.t in st.seen)&&!q.has(x.t)).map(x=>x.t);if(ex.length)st.queue=shuffle(st.queue.concat(ex))}
@@ -478,39 +540,106 @@ $("undo").onclick=()=>{const h=st.hist.pop();if(!h)return;const[t,like]=h;delete
 
 /* Quiz */
 let Q=null;
+// Quiz: Level über Punkte, Runden zu je 10 Fragen, Fragetypen werden mit dem Level freigeschaltet
+const LV=[[0,"Börsen-Neuling"],[60,"Einsteiger"],[160,"Mitleser"],[320,"Kenner"],[550,"Analyst"],[850,"Profi"],[1250,"Börsen-Fuchs"],[1800,"Börsen-Legende"]];
+const RD=10;
+const lvl=xp=>{let i=0;while(i<LV.length-1&&xp>=LV[i+1][0])i++;return i};
+const PRAISE=["Richtig!","Genau!","Stark!","Sauber!","Volltreffer!","Bingo!","Spitze!"];
+const others=(x,n,f)=>shuffle(S.filter(y=>y!==x&&(!f||f(y)))).slice(0,n);
+const first=n=>n.split(/[\s-]/)[0].toLowerCase();
+const isNum=t=>/^\d+$/.test(t);
+const YN=ok=>shuffle([{t:"Ja",ok},{t:"Nein",ok:!ok}]).sort((a,b)=>a.t==="Ja"?-1:1);
+// Jeder Typ: [Name, ab Level, Gewicht, Generator]. Generator gibt null zurück, wenn er für diese Aktie nicht passt.
+const QT=[
+ ["land",0,3,x=>{if(/\/|Lateinamerika/.test(x.l))return null;const ls=shuffle([...new Set(S.map(y=>y.l).filter(l=>l!==x.l&&!/\/|Lateinamerika/.test(l)))]).slice(0,2);
+   return{q:`Aus welchem Land kommt ${x.n}?`,opts:shuffle([{t:x.l,ok:true},...ls.map(t=>({t,ok:false}))]),info:x.x.hq?`Der Hauptsitz ist in ${x.x.hq}.`:""}}],
+ ["branche",0,3,x=>{const ss=shuffle(Object.keys(SEC).filter(k=>k!==x.sk)).slice(0,2);
+   return{q:`In welcher Branche ist ${x.n} unterwegs?`,opts:shuffle([{t:x.s,ok:true},...ss.map(k=>({t:SEC[k][0],ok:false}))]),info:x.p}}],
+ ["kuerzel",0,2,x=>{if(isNum(x.t))return null;
+   return{hide:"kuerzel",q:`Welche Firma handelt an der Börse unter dem Kürzel ${x.t}?`,opts:shuffle([{t:x.n,ok:true},...others(x,2,y=>y.sk!==x.sk).map(y=>({t:y.n,ok:false}))]),info:`${x.t} steht für ${x.n}.`}}],
+ ["dividende",0,1,x=>{if(x.x.dv!==0&&x.x.dv!==1)return null;
+   return{q:`Zahlt ${x.n} seinen Aktionären eine Dividende?`,opts:YN(x.x.dv===1),info:x.x.dv===1?"Ein Teil des Gewinns wird regelmäßig ausgeschüttet.":"Der Gewinn wird lieber ins Wachstum gesteckt."}}],
+ ["desc",1,3,x=>{const right=x.src[x.m>=0?x.m:Math.floor(Math.random()*x.src.length)];
+   return{q:`Womit verdient ${x.n} Geld?`,opts:shuffle([{t:right[1],ok:true},...others(x,2,y=>y.sk!==x.sk).map(y=>({t:pick(y.src)[1],ok:false}))])}}],
+ ["wer",1,3,x=>{if(x.p.toLowerCase().includes(first(x.n)))return null;
+   return{hide:"wer",q:`„${x.p.replace(/\.$/,"")}“ – wer ist gemeint?`,opts:shuffle([{t:x.n,ok:true},...others(x,2,y=>y.sk!==x.sk&&y.r===x.r).map(y=>({t:y.n,ok:false}))])}}],
+ ["stimmt",1,2,x=>{const ok=Math.random()<.5,src=ok?pick(x.src):pick(others(x,1,y=>y.sk!==x.sk)[0].src);
+   return{q:`Stimmt das? ${x.n} verdient Geld mit: ${src[0]} – ${src[1].replace(/\.$/,"")}.`,opts:YN(ok),info:ok?"":`Stattdessen: ${x.src.map(s=>s[0]).join(", ")}.`}}],
+ ["aelter",1,2,x=>{if(!x.x.g)return null;const y=others(x,1,y=>y.x.g&&Math.abs(y.x.g-x.x.g)>=20)[0];if(!y)return null;const a=x.x.g<y.x.g?x:y;
+   return{duel:[x,y],q:"Welche Firma ist älter?",opts:shuffle([x,y]).map(z=>({t:z.n,ok:z===a})),info:`${x.n}: gegründet ${x.x.g} · ${y.n}: gegründet ${y.x.g}.`}}],
+ ["main",2,3,x=>{if(x.m<0||x.src.length<2)return null;const o=shuffle(x.src.map((s,i)=>i).filter(i=>i!==x.m)).slice(0,2);
+   return{q:`Was ist die größte Einnahmequelle von ${x.n}?`,opts:shuffle([x.m,...o]).map(i=>({t:x.src[i][0],ok:i===x.m})),info:x.x.sh?`${x.src[x.m][0]}: ${pct(x.x.sh[x.m])} vom Umsatz.`:""}}],
+ ["bm",2,2,x=>{if(!x.x.bm.length)return null;const w=shuffle(Object.keys(BM).filter(k=>!x.x.bm.includes(k))).slice(0,2);
+   return{q:`Welches Geschäftsmodell passt am besten zu ${x.n}?`,opts:shuffle([x.x.bm[0],...w]).map(k=>({t:BM[k],ok:k===x.x.bm[0]})),info:`Alle Merkmale: ${x.x.bm.map(k=>BM[k]).join(", ")}.`}}],
+ ["mehr",2,2,x=>{if(!x.x.ma)return null;const y=others(x,1,y=>y.x.ma&&Math.max(y.x.ma,x.x.ma)/Math.min(y.x.ma,x.x.ma)>=3)[0];if(!y)return null;const a=x.x.ma>y.x.ma?x:y;
+   return{duel:[x,y],q:"Welche Firma hat mehr Beschäftigte?",opts:shuffle([x,y]).map(z=>({t:z.n,ok:z===a})),info:`${x.n}: ca. ${fmt(x.x.ma)} · ${y.n}: ca. ${fmt(y.x.ma)}.`}}],
+ ["sitz",3,2,x=>{if(!x.x.hq)return null;const hs=shuffle([...new Set(S.filter(y=>y.x.hq&&y.x.hq!==x.x.hq&&y.l===x.l).map(y=>y.x.hq))]);
+   if(hs.length<2)S.forEach(y=>{if(y.x.hq&&y.x.hq!==x.x.hq&&!hs.includes(y.x.hq))hs.push(y.x.hq)});
+   return{q:`Wo hat ${x.n} seinen Hauptsitz?`,opts:shuffle([{t:x.x.hq,ok:true},...shuffle(hs.slice(0,6)).slice(0,2).map(t=>({t,ok:false}))])}}],
+];
+function quizPool(){const z=st.quiz;if(z.src==="list"){const l=st.liked.map(t=>BY[t]).filter(Boolean);if(l.length>=3)return l}return S.filter(match)}
 function newQ(){
-  const pool=S.filter(match);if(!pool.length){Q=null;renderQuiz();return}
-  let x=pick(pool);if(Q&&pool.length>1)while(x===Q.x)x=pick(pool);
-  const types=["desc"];if(x.m>=0&&x.src.length>=2)types.push("main","main");if(x.x.bm.length)types.push("bm");
-  const ty=pick(types);let q,opts;
-  if(ty==="main"){q=`Was ist die größte Einnahmequelle von ${x.n}?`;const others=shuffle(x.src.map((s,i)=>i).filter(i=>i!==x.m)).slice(0,2);opts=shuffle([x.m,...others]).map(i=>({t:x.src[i][0],ok:i===x.m}))}
-  else if(ty==="bm"){q=`Welches Geschäftsmodell passt am besten zu ${x.n}?`;const wrong=shuffle(Object.keys(BM).filter(k=>!x.x.bm.includes(k))).slice(0,2);opts=shuffle([x.x.bm[0],...wrong]).map(k=>({t:BM[k],ok:k===x.x.bm[0]}))}
-  else{q=`Womit verdient ${x.n} Geld?`;const right=x.src[x.m>=0?x.m:Math.floor(Math.random()*x.src.length)];const others=shuffle(S.filter(y=>y.sk!==x.sk)).slice(0,2).map(y=>pick(y.src)[1]);opts=shuffle([{t:right[1],ok:true},...others.map(t=>({t,ok:false}))])}
-  Q={x,ty,q,opts,a:null};renderQuiz();
+  const z=st.quiz;
+  if(z.rd.i>=RD){Q={sum:true,a:1};renderQuiz();return}
+  const pool=quizPool();if(!pool.length){Q=null;renderQuiz();return}
+  const L=lvl(z.xp),types=QT.filter(t=>t[1]<=L),last=Q&&Q.ty;
+  for(let tries=0;tries<40;tries++){
+    let x=pick(pool);if(Q&&Q.x===x&&pool.length>1)continue;
+    // Gewichtetes Ziehen; leichte Typen werden mit steigendem Level seltener, aber nie ganz verdrängt
+    const w=types.map(t=>t[0]===last?0:t[2]*(t[1]===0&&L>=3?.5:1)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum,k=0;while(r>w[k]){r-=w[k];k++}
+    const t=types[k],g=t[3](x);
+    if(g&&g.opts.length>=2&&new Set(g.opts.map(o=>o.t)).size===g.opts.length){Q={x,ty:t[0],...g,a:null};renderQuiz();return}
+  }
+  Q=null;renderQuiz();
+}
+function quizHead(){
+  const z=st.quiz,L=lvl(z.xp),lo=LV[L][0],hi=L<LV.length-1?LV[L+1][0]:lo,w=hi>lo?Math.round((z.xp-lo)/(hi-lo)*100):100;
+  const canList=st.liked.length>=3;
+  return `<div class="qtop"><div class="qlv"><div class="qlvt"><b>Level ${L+1} · ${LV[L][1]}</b><span>${z.xp} Punkte${hi>lo?` · noch ${hi-z.xp} bis Level ${L+2}`:""}</span></div><i class="qxp"><b style="width:${w}%"></b></i></div>
+<div class="qchips"><span>Runde <b>${Math.min(z.rd.i+(Q&&Q.a===null&&!Q.sum?1:0),RD)}/${RD}</b></span><span>Serie <b>${z.streak}</b></span><span class="rk">Rekord <b>${z.best}</b></span>
+<span class="qsrc" role="group" aria-label="Fragen über"><button data-qs="all" aria-pressed="${z.src!=="list"}">Alle</button><button data-qs="list" aria-pressed="${z.src==="list"}" ${canList?"":`disabled title="Merke dir mindestens 3 Aktien"`}>Merkliste</button></span></div></div>`;
 }
 function renderQuiz(){
-  const z=st.quiz,el=$("quiz"),rate=z.n?Math.round(z.ok/z.n*100):0;
-  const score=`<div class="qscore"><div><b>${z.ok}/${z.n}</b>richtig</div><div><b>${rate} %</b>Quote</div><div><b>${z.streak}</b>Serie</div><div><b>${z.best}</b>Rekord</div></div>`;
-  if(!Q){el.innerHTML=score+`<div class="empty2">Keine Aktien in diesem Filter.</div>`;return}
+  const z=st.quiz,el=$("quiz");
+  if(Q&&Q.sum){const n=z.rd.ok,stars=n>=9?3:n>=7?2:n>=4?1:0,best=n>z.bestRd;
+    const msg=n===RD?"Perfekte Runde!":n>=8?"Richtig stark!":n>=6?"Gut gemacht!":n>=4?"Solide – du lernst dazu.":"Jede Runde macht dich schlauer.";
+    el.innerHTML=quizHead()+`<div class="qcard qsum"><div class="qbody"><div class="stars" aria-label="${stars} von 3 Sternen">${[1,2,3].map(i=>`<span class="${i<=stars?"on":""}">★</span>`).join("")}</div>
+<h2>${msg}</h2><p class="big2"><b>${n}</b> von ${RD} richtig</p><p class="small">+${z.rd.xp} Punkte in dieser Runde${best?" · neue Bestleistung!":z.bestRd?` · Bestleistung: ${z.bestRd} von ${RD}`:""}</p></div></div>
+<div class="qnav"><button class="btn pri" id="qround">Neue Runde starten →</button></div>`;
+    $("qround").onclick=()=>{z.bestRd=Math.max(z.bestRd||0,n);z.rd={i:0,ok:0,xp:0};save();Q=null;newQ()};return}
+  if(!Q){el.innerHTML=quizHead()+`<div class="empty2">Keine Aktien in diesem Filter.</div>`;return}
   const x=Q.x,done=Q.a!==null,liked=st.liked.includes(x.t);
+  let head;
+  if(Q.duel&&!done)head=`<div class="qhead duel">${svg("gem",1.8)}<div><small>Duell</small><h2>${Q.q}</h2></div></div>`;
+  else if(Q.hide&&!done)head=`<div class="qhead">${svg(x.ic,1.8)}<div><small>${Q.hide==="kuerzel"?"Börsenkürzel":`${x.s} · ${x.l}`}</small><h2>${Q.hide==="kuerzel"?x.t:"Wer bin ich?"}</h2></div></div>`;
+  else head=`<div class="qhead">${svg(x.ic,1.8)}<div><small>${x.t} · ${x.s} · ${x.l}</small><h2>${x.n}</h2></div></div>`;
   let res="";
   if(done){const ok=Q.opts[Q.a].ok,c=Q.opts.find(o=>o.ok);
-    let extra=Q.ty==="main"&&x.x.sh?` (${pct(x.x.sh[x.m])} vom Umsatz)`:Q.ty==="bm"?` Alle Merkmale: ${x.x.bm.map(k=>BM[k]).join(", ")}.`:"";
-    res=`<div class="qres" role="status"><b class="${ok?"ok":"bad"}">${ok?"Richtig!":"Leider falsch."}</b> ${ok?"":`Richtig wäre: ${c.t.replace(/\.$/,"")}.`}${extra}<br>${x.fz}</div>`}
-  el.innerHTML=score+`<div class="qcard" style="${vars(x)}"><div class="qhead">${svg(x.ic,1.8)}<div><small>${x.t} · ${x.s} · ${x.l}</small><h2>${x.n}</h2></div></div>
-<div class="qbody"><h3>${Q.q}</h3>${Q.opts.map((o,i)=>`<button class="opt${done&&o.ok?" ok":""}${done&&i===Q.a&&!o.ok?" bad":""}" data-o="${i}" ${done?"disabled":""}><b>${i+1}</b> ${o.t}</button>`).join("")}${res}</div></div>
-<div class="qnav">${done?`<button class="btn" id="qcard">Karte ansehen</button><button class="btn" id="qlive">Live</button><button class="btn" id="qlike">${liked?"Gemerkt ✓":"♥ Merken"}</button><button class="btn pri" id="qnext">Nächste Frage →</button>`:`<button class="btn" id="qskip">Überspringen</button>`}</div>`;
-  if(done){$("qnext").onclick=newQ;$("qlive").onclick=()=>openLive(x.t);$("qcard").onclick=()=>openDetail(x.t);$("qlike").onclick=()=>{if(!st.liked.includes(x.t)){st.liked.push(x.t);st.seen[x.t]=1;st.queue=st.queue.filter(t=>t!==x.t)}else st.liked=st.liked.filter(t=>t!==x.t);save();list();stats();renderQuiz();$("qlike").focus()}}
+    const top=ok?`<b class="ok">${Q.praise}</b>${z.streak>=3?` <span class="streak">${z.streak} in Folge!</span>`:""}`:`<b class="bad">Knapp daneben.</b> Richtig: ${c.t.replace(/\.$/,"")}.`;
+    const NEW={desc:"Womit verdient …?",wer:"Wer bin ich?",stimmt:"Stimmt das?",aelter:"Duelle",main:"Größte Einnahmequelle",bm:"Geschäftsmodelle",mehr:"Duelle",sitz:"Hauptsitz"};
+    const unl=Q.up!=null?[...new Set(QT.filter(t=>t[1]===Q.up).map(t=>NEW[t[0]]))]:[];
+    const up=Q.up!=null?`<div class="lvup">Level ${Q.up+1} erreicht: <b>${LV[Q.up][1]}</b>${unl.length?`<br><small>Neu freigeschaltet: ${unl.join(", ")}</small>`:""}</div>`:"";
+    res=up+`<div class="qres" role="status">${top}${Q.info?`<br>${Q.info}`:""}<br><span class="fz">${Q.duel?"":x.fz}</span></div>`}
+  el.innerHTML=quizHead()+`<div class="qcard${done?(Q.opts[Q.a].ok?" good":" miss"):""}" style="${Q.duel&&!done?"--c:var(--night);--f:#fff":vars(x)}">${head}
+<div class="qbody">${Q.duel&&!done?"":`<h3>${Q.q}</h3>`}<div class="opts${Q.opts.length===2?" two":""}">${Q.opts.map((o,i)=>`<button class="opt${done&&o.ok?" ok":""}${done&&i===Q.a&&!o.ok?" bad":""}" data-o="${i}" ${done?"disabled":""}><b>${i+1}</b> ${o.t}</button>`).join("")}</div>${res}</div></div>
+<div class="qnav">${done?`<button class="btn" id="qcard">Karte ansehen</button><button class="btn" id="qlive">Live</button><button class="btn" id="qlike">${liked?"Gemerkt ✓":"♥ Merken"}</button><button class="btn pri" id="qnext">${z.rd.i>=RD?"Runde auswerten →":"Nächste Frage →"}</button>`:`<button class="btn" id="qskip">Überspringen</button>`}</div>`;
+  if(done){$("qnext").onclick=newQ;$("qcard").onclick=()=>openDetail(x.t);$("qlive").onclick=()=>openLive(x.t);$("qlike").onclick=()=>{if(!st.liked.includes(x.t)){st.liked.push(x.t);st.seen[x.t]=1;st.queue=st.queue.filter(t=>t!==x.t)}else st.liked=st.liked.filter(t=>t!==x.t);save();list();stats();renderQuiz();$("qlike").focus()}}
   else $("qskip").onclick=newQ;
 }
-$("quiz").onclick=e=>{const b=e.target.closest("[data-o]");if(b)answer(+b.dataset.o)};
+$("quiz").onclick=e=>{
+  const s=e.target.closest("[data-qs]");if(s){st.quiz.src=s.dataset.qs;save();Q=null;newQ();return}
+  const b=e.target.closest("[data-o]");if(b)answer(+b.dataset.o)};
 function answer(i){
-  if(!Q||Q.a!==null)return;Q.a=i;const z=st.quiz,ok=Q.opts[i].ok;
-  z.n++;if(ok){z.ok++;z.streak++;z.best=Math.max(z.best,z.streak)}else z.streak=0;save();renderQuiz();$("qnext").focus();
+  if(!Q||Q.a!==null||Q.sum)return;Q.a=i;const z=st.quiz,ok=Q.opts[i].ok;
+  const L0=lvl(z.xp);z.n++;z.rd.i++;
+  if(ok){z.ok++;z.streak++;z.best=Math.max(z.best,z.streak);const pts=10+(z.streak>=3?5:0);z.xp+=pts;z.rd.ok++;z.rd.xp+=pts;Q.praise=pick(PRAISE)+` +${pts}`}
+  else z.streak=0;
+  const L1=lvl(z.xp);if(L1>L0)Q.up=L1;
+  save();renderQuiz();$("qnext").focus();
 }
 function setMode(m){
   st.mode=m;stage.dataset.m=m;if(st.tab!=="list"&&st.tab!=="stats")setTabUI(m);document.querySelectorAll("[data-m]").forEach(b=>b.tagName==="BUTTON"&&b.setAttribute("aria-pressed",b.dataset.m===m));
-  if(m==="quiz"&&!Q)newQ();save();
+  if(m==="quiz"&&!Q)newQ();save();requestAnimationFrame(fitDeck);
 }
 $("mode").onclick=e=>{const b=e.target.closest("button[data-m]");if(b)setMode(b.dataset.m)};
 
@@ -548,7 +677,9 @@ MC:"MC.PA",ASML:"ASML.AS","NOVO B":"NOVO-B.CO",NESN:"NESN.SW",NOVN:"NOVN.SW",ROG
 BYD:"1211.HK",TSM:"2330.TW","005930":"005930.KS","7203":"7203.T","6758":"6758.T","7974":"7974.T","0700":"0700.HK",INFY:"INFY.NS",RELIANCE:"RELIANCE.NS","9984":"9984.T","6861":"6861.T","7267":"7267.T","9983":"9983.T","3690":"3690.HK","1810":"1810.HK","000660":"000660.KS","2317":"2317.TW",BHP:"BHP.AX"};
 const ysym=x=>YS[x.t]||(x.r==="de"?x.t+".DE":x.t);
 const LQ=st.lq||(st.lq={});
-const liveUrl=()=>(st.liveUrl||"").replace(/\/+$/,"");
+// Nur Protokoll und Host verwenden, falls jemand eine Adresse mit Pfad (z. B. /news?...) einträgt
+const baseUrl=v=>{try{const u=new URL(v);return u.protocol==="https:"||u.hostname==="localhost"?u.origin:""}catch(e){return""}};
+const liveUrl=()=>baseUrl(st.liveUrl||"");
 async function api(path){
   const base=liveUrl();if(!base)throw new Error("setup");
   let r;try{r=await fetch(base+path)}catch(e){throw new Error("Keine Verbindung zum Live-Dienst. Prüfe die Adresse in den Einstellungen und deine Internetverbindung.")}
@@ -584,7 +715,7 @@ async function loadLive(t,box){
   const [q,n]=await Promise.all([api("/quote?s="+encodeURIComponent(ysym(x))).then(d=>d.quotes[ysym(x)]).catch(e=>({error:e.message})),api("/news?q="+encodeURIComponent(`"${x.n}" Aktie`)).catch(e=>({error:e.message}))]);
   if(q&&!q.error){LQ[t]=Object.assign({at:Date.now()},q);save();list()}
   if(!box.isConnected)return;
-  box.innerHTML=`<div class="lhead"><h4>Kurs</h4><button class="btn sm" data-reload="${esc(t)}">Aktualisieren</button></div>${quoteHTML(q)}<h4>Börsennews</h4>${newsHTML(n)}<p class="disc">Kurse von Yahoo Finance, News über Google News, abgerufen über deinen Live-Dienst. Keine Anlageberatung.</p>`;
+  box.innerHTML=`<div class="lhead"><h4>Kurs</h4><button class="btn sm" data-reload="${esc(t)}">Aktualisieren</button></div>${quoteHTML(q)}<h4>Börsennews</h4>${newsHTML(n)}<p class="disc">Kurse von Yahoo Finance, News über Google News, Bing oder Yahoo, abgerufen über deinen Live-Dienst. Keine Anlageberatung.</p>`;
 }
 function openLive(t){
   const x=BY[t];
@@ -614,28 +745,41 @@ $("lqb").onclick=e=>loadListQuotes(e.currentTarget);
 function openSettings(){
   openOv(`<div class="setbox"><h2 class="ch">Einstellungen</h2>
 <label for="liveurl"><b>Adresse deines Live-Dienstes</b></label>
-<input id="liveurl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://aktien-swipe-live.DEIN-NAME.workers.dev" value="${esc(st.liveUrl||"")}">
+<input id="liveurl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://aktien-swipe.DEIN-NAME.workers.dev" value="${esc(st.liveUrl||"")}">
 <div class="row2"><button class="btn pri" id="lsave">Speichern & testen</button></div>
 <p id="lres" class="lmeta" role="status"></p>
 <details><summary>So richtest du den Live-Dienst ein (ca. 10 Min.)</summary><ol>
 <li>Kostenloses Konto bei <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Cloudflare</a> anlegen.</li>
 <li>Im Dashboard: <i>Workers &amp; Pages</i> → <i>Create</i> → <i>Create Worker</i>, Name z. B. <code>aktien-swipe-live</code> → <i>Deploy</i>.</li>
-<li><i>Edit code</i> öffnen, den gesamten Inhalt der Datei <code>live-worker/worker.js</code> aus dem GitHub-Repository einfügen → <i>Deploy</i>.</li>
+<li><i>Edit code</i> öffnen, den gesamten Inhalt der Datei <code>worker.js</code> aus dem GitHub-Repository einfügen → <i>Deploy</i>.</li>
 <li>Die angezeigte Adresse (<code>…workers.dev</code>) kopieren und hier eintragen.</li></ol>
 <p>Der Dienst antwortet nur dieser App. Läuft die App unter einer anderen Adresse, trage sie oben in <code>worker.js</code> bei <code>ALLOWED_ORIGINS</code> ein.</p></details></div>`);
   $("lsave").onclick=async()=>{
     const v=$("liveurl").value.trim();
     if(v&&!/^https:\/\/[^\s/]+/.test(v)){$("lres").textContent="Bitte eine vollständige Adresse mit https:// eingeben.";return}
-    st.liveUrl=v;save();
+    st.liveUrl=v?baseUrl(v):"";save();if(v)$("liveurl").value=st.liveUrl;
     if(!v){$("lres").textContent="Gelöscht.";return}
     $("lres").textContent="Teste Verbindung …";
-    try{const d=await api("/quote?s=SAP.DE");const q=d.quotes["SAP.DE"];$("lres").textContent=q&&!q.error?`Verbindung klappt ✓ SAP: ${money(q.price,q.currency)}`:"Dienst erreichbar, aber kein Kurs: "+((q&&q.error)||"unbekannt")}
+    try{const d=await api("/quote?s=SAP.DE");if(!d||!d.quotes)throw new Error("Unter dieser Adresse läuft kein Aktien-Swipe-Live-Dienst.");const q=d.quotes["SAP.DE"];$("lres").textContent=q&&!q.error?`Verbindung klappt ✓ SAP: ${money(q.price,q.currency)}`:"Dienst erreichbar, aber kein Kurs: "+((q&&q.error)||"unbekannt")}
     catch(e){$("lres").textContent=e.message}
   };
 }
 $("gear").onclick=openSettings;
 function setTabUI(t){st.tab=t;document.body.dataset.tab=t;document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 function setTab(t){setTabUI(t);if(t==="swipe"||t==="quiz")setMode(t);else save();scrollTo(0,0)}
+// Handy: Kartenhöhe so wählen, dass Karte und Knöpfe genau zwischen Kopfzeile und Tab-Leiste passen
+const MQ=matchMedia("(max-width:899px)");
+function fitDeck(){
+  const d=$("deck");
+  if(!MQ.matches){d.style.removeProperty("--dh");return}
+  if(!d.offsetParent)return;
+  const top=d.getBoundingClientRect().top+scrollY,ctrl=document.querySelector(".ctrl").offsetHeight,tabs=$("tabs").offsetHeight;
+  // 14 px Luft für den Kartenstapel unter der obersten Karte; höchstens 1,5-mal so hoch wie breit
+  const h=Math.round(Math.min(innerHeight-top-ctrl-tabs-24-10-10,d.offsetWidth*1.5));
+  d.style.setProperty("--dh",Math.max(250,Math.min(h,700))+"px");
+}
+addEventListener("resize",fitDeck);addEventListener("orientationchange",()=>setTimeout(fitDeck,300));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitDeck);
 $("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)};
 const _list=list;list=function(){_list();const bd=$("tbd");bd.hidden=!st.liked.length;bd.textContent=st.liked.length};
 setTabUI(["swipe","quiz","list","stats"].includes(st.tab)?st.tab:st.mode);
