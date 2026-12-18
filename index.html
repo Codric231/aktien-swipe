@@ -184,6 +184,31 @@ aside li .cmp{width:32px;height:44px;display:grid;place-items:center;flex:none;c
 aside li .cmp input{width:20px;height:20px;accent-color:var(--blue);cursor:pointer;margin:0}
 aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
 #an h2{background:var(--blue)}
+#fr h2{background:var(--amber);color:#111}#fr h2 b{color:#111}
+.frb{padding:14px 16px 18px;display:grid;gap:18px}
+.frb h4{margin:0 0 8px;font-size:15px}
+.frb p{margin:0}.frb .small{font-size:14px;color:var(--mut)}
+.frb input{font:inherit;font-size:16px;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg);color:var(--ink);flex:1;min-width:0}
+.frrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.frrow .btn{font-size:14px}
+.fcode{font-size:30px;font-weight:800;letter-spacing:4px;line-height:1.1;margin:2px 0 6px}
+.fmsg{font-size:14px;padding:8px 12px;border-radius:12px;background:var(--soft)}
+.fmsg.err{background:color-mix(in srgb,var(--red) 12%,var(--card))}.fmsg.ok{background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.friend{border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.friend summary{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;cursor:pointer;list-style:none;min-height:56px}
+.friend summary::-webkit-details-marker{display:none}
+.friend summary .who{flex:1;min-width:0}.friend summary .who b{display:block;line-height:1.2}.friend summary small{color:var(--mut);font-size:13px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:17px}
+.friend .x{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px;flex:none}
+.tk{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.tk button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.tk button.both{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.tk .none{font-size:14px;color:var(--mut)}
+.popl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.popl li{display:flex;align-items:center;gap:10px}
+.popl .open{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:4px;border-radius:12px;cursor:pointer;min-height:44px;color:var(--ink)}
+.popl small{display:block;color:var(--mut);font-size:13px}
+.popl .add{flex:none}
 .anb{padding:14px 18px 18px;display:grid;gap:16px}
 .anb h4{margin:0 0 6px;font-size:15px}
 .ins{font-size:17px;line-height:1.4;margin:0}
@@ -266,11 +291,12 @@ aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
   .body{padding:12px 16px 12px}.pitch{font-size:16.5px;line-height:1.4}
   .hint{font-size:13px;white-space:nowrap;gap:8px}.hint .cn{overflow:hidden;text-overflow:ellipsis}.hint>span:last-child{flex:none}
   .srcs{padding:10px 16px 4px}.facts{padding:8px 16px 0}.top{padding:12px 16px 10px}.top h3{font-size:20px}.foot{padding:8px 16px 12px;font-size:14px}
-  body[data-tab=list] .filters,body[data-tab=list] .stage,body[data-tab=list] #an,
+  body[data-tab=list] .filters,body[data-tab=list] .stage,body[data-tab=list] #an,body[data-tab=list] #fr,body[data-tab=stats] #fr,
+  body[data-tab=friends] .filters,body[data-tab=friends] .stage,body[data-tab=friends] #wl,body[data-tab=friends] #an,
   body[data-tab=stats] .filters,body[data-tab=stats] .stage,body[data-tab=stats] #wl,
   body[data-tab=swipe] .side,body[data-tab=quiz] .side{display:none}
   aside ul{max-height:none}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--night);border-top:4px solid #2a303b;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--night);border-top:4px solid #2a303b;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
   .tabs button{position:relative;border:0;background:none;color:#aeb6c4;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;min-height:52px;padding:4px 0;cursor:pointer;border-radius:14px}
   .tabs button svg{width:26px;height:26px}
   .tabs button[aria-current=page]{color:#fff;background:#1f2530}
@@ -318,7 +344,7 @@ aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
   .quiz{gap:10px}
 }
 @media(max-width:420px){.qchips .rk{display:none}}
-@media(max-width:360px){header h1{font-size:20px}.stats{gap:10px}.stats b{font-size:16px}.hrow{gap:8px 12px}}
+@media(max-width:360px){header h1{font-size:20px}.stats{gap:10px}.stats b{font-size:16px}.hrow{gap:8px 12px}.tabs button{font-size:10.5px;letter-spacing:-.2px}}
 @media(prefers-reduced-motion:reduce){.card,.inner,.metro *,.qxp b{transition:none}.qcard{animation:none!important}}
 </style>
 </head>
@@ -356,6 +382,10 @@ aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
     <ul id="watch"></ul>
     <div class="tools"><button class="btn" id="lqb">Live-Kurse laden</button><button class="btn" id="cmpb" disabled>2–3 abhaken zum Vergleichen</button><button class="btn" id="copy">Liste kopieren</button><button class="btn" id="reset">Alles neu starten</button></div>
   </aside>
+  <aside id="fr">
+    <h2>Freunde <b id="fn">0</b></h2>
+    <div class="frb" id="frb"></div>
+  </aside>
   <aside id="an">
     <h2>Deine Auswahl in Zahlen</h2>
     <div class="anb" id="anb"></div>
@@ -366,6 +396,7 @@ aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
   <button data-tab="swipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M4.5 6.5 3 18a2 2 0 0 0 1.7 2.2L12 21"/></svg>Wischen</button>
   <button data-tab="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg>Quiz</button>
   <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.8-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.2 12 20 12 20z"/></svg>Merkliste<span class="bd" id="tbd" hidden></span></button>
+  <button data-tab="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5 5 0 0 1 5.5 4.8"/></svg>Freunde</button>
   <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V5M15 20v-9M20 20v-5"/></svg>Auswertung</button>
 </nav>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
@@ -648,7 +679,7 @@ function answer(i){
   save();renderQuiz();$("qnext").focus();
 }
 function setMode(m){
-  st.mode=m;stage.dataset.m=m;if(st.tab!=="list"&&st.tab!=="stats")setTabUI(m);document.querySelectorAll("[data-m]").forEach(b=>b.tagName==="BUTTON"&&b.setAttribute("aria-pressed",b.dataset.m===m));
+  st.mode=m;stage.dataset.m=m;if(st.tab!=="list"&&st.tab!=="stats"&&st.tab!=="friends")setTabUI(m);document.querySelectorAll("[data-m]").forEach(b=>b.tagName==="BUTTON"&&b.setAttribute("aria-pressed",b.dataset.m===m));
   if(m==="quiz"&&!Q)newQ();save();requestAnimationFrame(fitDeck);
 }
 $("mode").onclick=e=>{const b=e.target.closest("button[data-m]");if(b)setMode(b.dataset.m)};
@@ -776,7 +807,7 @@ function openSettings(){
 }
 $("gear").onclick=openSettings;
 function setTabUI(t){st.tab=t;document.body.dataset.tab=t;document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
-function setTab(t){setTabUI(t);if(t==="swipe"||t==="quiz")setMode(t);else save();scrollTo(0,0)}
+function setTab(t){setTabUI(t);if(t==="swipe"||t==="quiz")setMode(t);else save();if(t==="friends")loadFriends();scrollTo(0,0)}
 // Handy: Kartenhöhe so wählen, dass Karte und Knöpfe genau zwischen Kopfzeile und Tab-Leiste passen
 const MQ=matchMedia("(max-width:899px)");
 function fitDeck(){
@@ -791,9 +822,121 @@ function fitDeck(){
 addEventListener("resize",fitDeck);addEventListener("orientationchange",()=>setTimeout(fitDeck,300));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitDeck);
 $("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)};
-const _list=list;list=function(){_list();const bd=$("tbd");bd.hidden=!st.liked.length;bd.textContent=st.liked.length};
-setTabUI(["swipe","quiz","list","stats"].includes(st.tab)?st.tab:st.mode);
+// ---------- Freunde: eigene Merkliste über den Live-Dienst teilen und Listen von Freunden ansehen ----------
+st.friends=(st.friends||[]).filter(f=>f&&/^[A-HJ-NP-Z2-9]{8}$/.test(f.id));st.fcache=st.fcache||{};
+const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const newCode=()=>[...rnd(8)].map(b=>ALPH[b%32]).join("");
+const newToken=()=>[...rnd(16)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const fmtCode=c=>c.slice(0,4)+" "+c.slice(4);
+const AVC=["#e6261f","#0a5cff","#c98a00","#00a05a","#7a3cff","#0e1116"];
+const avColor=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+const shareLink=()=>location.origin+location.pathname+"#f="+st.share.id;
+let fState={busy:false,msg:"",err:false},syncT=null,syncMsg="";
+async function apiPost(path,body){
+  const base=liveUrl();if(!base)throw new Error("setup");
+  let r;try{r=await fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("Keine Verbindung zum Live-Dienst.")}
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((d&&d.error)||"Live-Dienst antwortet mit Fehler "+r.status);
+  return d;
+}
+// Änderungen sammeln und nach 3 Sekunden einmal speichern (schont das Schreib-Kontingent)
+function queueSync(){
+  const sig=JSON.stringify([st.share.name,st.liked]);if(sig===st.share.sig)return;
+  clearTimeout(syncT);syncT=setTimeout(syncNow,3000);
+}
+async function syncNow(){
+  if(!st.share)return;const sig=JSON.stringify([st.share.name,st.liked]);
+  try{await apiPost("/list",{id:st.share.id,token:st.share.token,name:st.share.name,liked:st.liked});st.share.sig=sig;st.share.at=Date.now();syncMsg="";save()}
+  catch(e){syncMsg=e.message==="setup"?"Live-Dienst nicht eingerichtet.":e.message}
+  renderFriends();
+}
+async function startShare(){
+  const name=($("fname").value||"").trim().slice(0,24);if(!name){fMsg("Bitte gib einen Spitznamen ein.",true);$("fname").focus();return}
+  if(!liveUrl()){openSettings();return}
+  st.share={id:newCode(),token:newToken(),name};save();fState.busy=true;renderFriends();
+  try{await apiPost("/list",{id:st.share.id,token:st.share.token,name,liked:st.liked});st.share.sig=JSON.stringify([name,st.liked]);st.share.at=Date.now();save();fMsg("Deine Merkliste wird jetzt geteilt. Schick deinen Code oder Link an Freunde.")}
+  catch(e){st.share=null;save();fMsg(e.message==="setup"?"Bitte zuerst den Live-Dienst einrichten.":e.message,true)}
+  fState.busy=false;renderFriends();
+}
+async function stopShare(){
+  if(!st.share||!confirm("Deine Merkliste nicht mehr teilen? Freunde sehen sie dann nicht mehr. Dein Code wird gelöscht."))return;
+  try{await apiPost("/list",{id:st.share.id,token:st.share.token,remove:true});st.share=null;save();fMsg("Teilen beendet, deine Liste wurde gelöscht.")}
+  catch(e){fMsg(e.message,true)}
+  renderFriends();
+}
+function addFriend(code,fromLink){
+  code=(code||"").toUpperCase().replace(/[\s-]/g,"");
+  if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){fMsg("Ein Freundescode hat 8 Zeichen, z. B. K7M2 QX9P.",true);return}
+  if(st.share&&st.share.id===code){fMsg("Das ist dein eigener Code.",true);return}
+  if(st.friends.some(f=>f.id===code)){fMsg("Diese Person ist schon in deiner Liste.");if(fromLink)setTab("friends");return}
+  if(st.friends.length>=40){fMsg("Maximal 40 Freunde.",true);return}
+  st.friends.push({id:code,added:Date.now()});save();if($("fcode"))$("fcode").value="";fMsg(fromLink?"Einladung angenommen, Freund hinzugefügt.":"Freund hinzugefügt.");
+  if(fromLink)setTab("friends");else loadFriends();
+}
+async function loadFriends(){
+  if(!st.friends.length||!liveUrl()){renderFriends();return}
+  fState.busy=true;renderFriends();
+  try{const d=await api("/lists?ids="+st.friends.map(f=>f.id).join(","));for(const f of st.friends)st.fcache[f.id]=d.lists[f.id]||null;st.fload=Date.now();save();fState.loadErr=""}
+  catch(e){fState.loadErr=e.message==="setup"?"":e.message}
+  fState.busy=false;renderFriends();
+}
+function fMsg(t,err){fState.msg=t;fState.err=!!err;renderFriends()}
+function renderFriends(){
+  const el=$("frb");if(!el)return;$("fn").textContent=st.friends.length;
+  // Eingaben, Fokus und aufgeklappte Freunde über das Neuzeichnen hinweg erhalten
+  const keep={fname:$("fname")&&$("fname").value,fcode:$("fcode")&&$("fcode").value},foc=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:"";
+  const open=new Set([...el.querySelectorAll("details.friend[open] [data-fx]")].map(b=>b.dataset.fx));
+  const mine=new Set(st.liked),msg=fState.msg?`<p class="fmsg ${fState.err?"err":"ok"}" role="status">${esc(fState.msg)}</p>`:"";
+  let share;
+  if(!liveUrl())share=`<p class="small">Für Freundeslisten braucht die App deinen Live-Dienst. Trag ihn über das Zahnrad ein.</p><div class="frrow"><button class="btn" data-fa="settings">Einstellungen öffnen</button></div>`;
+  else if(!st.share)share=`<p class="small">Teile deine Merkliste mit Freunden. Sie sehen nur einen Spitznamen und die gemerkten Firmen, keine Notizen.</p>
+<div class="frrow"><input id="fname" maxlength="24" placeholder="Dein Spitzname" autocomplete="nickname" aria-label="Dein Spitzname"><button class="btn pri" data-fa="start" ${fState.busy?"disabled":""}>Teilen starten</button></div>`;
+  else share=`<p class="small">Dein Freundescode · Spitzname „${esc(st.share.name)}“</p><div class="fcode">${fmtCode(st.share.id)}</div>
+<p class="small">${syncMsg?`<span style="color:var(--red)">Nicht synchronisiert: ${esc(syncMsg)}</span>`:st.share.at?`Merkliste geteilt, zuletzt aktualisiert ${ago(st.share.at)}.`:"Wird geteilt …"}</p>
+<div class="frrow" style="margin-top:8px"><button class="btn pri" data-fa="link">Einladungslink teilen</button><button class="btn" data-fa="copy">Code kopieren</button><button class="btn" data-fa="stop">Nicht mehr teilen</button></div>`;
+  const fl=st.friends.map(f=>{const d=st.fcache[f.id];
+    if(d===undefined)return`<div class="friend"><summary><span class="av" style="background:var(--mut)">?</span><span class="who"><b>${fmtCode(f.id)}</b><small>${fState.busy?"Wird geladen …":"Noch nicht geladen"}</small></span><button class="x" data-fx="${f.id}" aria-label="Entfernen">✕</button></summary></div>`;
+    if(d===null)return`<div class="friend"><summary><span class="av" style="background:var(--mut)">–</span><span class="who"><b>${fmtCode(f.id)}</b><small>Diese Liste wird nicht (mehr) geteilt.</small></span><button class="x" data-fx="${f.id}" aria-label="Entfernen">✕</button></summary></div>`;
+    const ts=d.liked.filter(t=>BY[t]),both=ts.filter(t=>mine.has(t)).length;
+    return`<details class="friend"><summary><span class="av" style="background:${avColor(d.name)}">${esc([...d.name][0].toUpperCase())}</span><span class="who"><b>${esc(d.name)}</b><small>${ts.length} Aktien${both?` · <b style="display:inline;color:var(--green)">${both} gemeinsam</b>`:""} · ${ago(d.upd)}</small></span><button class="x" data-fx="${f.id}" aria-label="${esc(d.name)} entfernen">✕</button></summary>
+<div class="tk">${ts.length?ts.slice().reverse().map(t=>`<button data-ft="${t}" class="${mine.has(t)?"both":""}" title="${esc(BY[t].s)}">${mine.has(t)?"♥ ":""}${esc(BY[t].n)}</button>`).join(""):`<span class="none">Noch nichts gemerkt.</span>`}</div></details>`}).join("");
+  // Beliebt bei Freunden: Firmen, die mehrere Freunde gemerkt haben (oder die häufigsten)
+  const cnt={};st.friends.forEach(f=>{const d=st.fcache[f.id];if(d)d.liked.forEach(t=>{if(BY[t])cnt[t]=(cnt[t]||0)+1})});
+  const pop=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||BY[a[0]].n.localeCompare(BY[b[0]].n)).slice(0,6);
+  const popH=pop.length?`<div><h4>Beliebt bei deinen Freunden</h4><ul class="popl">${pop.map(([t,n])=>{const x=BY[t];return`<li><button class="open" data-ft="${t}"><span class="mi" style="${vars(x)}">${svg(x.ic,2)}</span><span><b>${esc(x.n)}</b><small>${n} ${n===1?"Freund":"Freunde"}${mine.has(t)?" · auch bei dir ♥":""}</small></span></button>${mine.has(t)?"":`<button class="btn sm add" data-fl="${t}">♥ Merken</button>`}</li>`}).join("")}</ul></div>`:"";
+  el.innerHTML=msg+`<div><h4>Deine Merkliste teilen</h4>${share}</div>
+<div><h4>Freund hinzufügen</h4><div class="frrow"><input id="fcode" maxlength="9" placeholder="Code, z. B. K7M2 QX9P" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Freundescode"><button class="btn" data-fa="add">Hinzufügen</button></div></div>
+${st.friends.length?`<div><div class="frrow" style="justify-content:space-between;margin-bottom:8px"><h4 style="margin:0">Deine Freunde</h4><button class="btn sm" data-fa="reload" ${fState.busy?"disabled":""}>${fState.busy?"Lädt …":"Aktualisieren"}</button></div>${fState.loadErr?`<p class="fmsg err">${esc(fState.loadErr)}</p>`:""}<div style="display:grid;gap:8px">${fl}</div></div>`:`<p class="small">Noch keine Freunde. Lass dir einen Code schicken oder schick deinen Einladungslink.</p>`}
+${popH}`;
+  for(const k in keep)if(keep[k]&&$(k))$(k).value=keep[k];
+  if(foc&&$(foc))$(foc).focus();
+  el.querySelectorAll("details.friend").forEach(d=>{const x=d.querySelector("[data-fx]");if(x&&open.has(x.dataset.fx))d.open=true});
+}
+$("frb").addEventListener("click",async e=>{
+  const a=e.target.closest("[data-fa]"),x=e.target.closest("[data-fx]"),t=e.target.closest("[data-ft]"),l=e.target.closest("[data-fl]");
+  if(x){e.preventDefault();const id=x.dataset.fx;st.friends=st.friends.filter(f=>f.id!==id);delete st.fcache[id];save();fState.msg="";renderFriends();return}
+  if(t){openDetail(t.dataset.ft);return}
+  if(l){const k=l.dataset.fl;if(!st.liked.includes(k)){st.liked.push(k);st.seen[k]=1;st.queue=st.queue.filter(q=>q!==k)}save();list();stats();return}
+  if(!a)return;const act=a.dataset.fa;fState.msg="";
+  if(act==="settings")openSettings();
+  else if(act==="start")startShare();
+  else if(act==="stop")stopShare();
+  else if(act==="add")addFriend($("fcode").value);
+  else if(act==="reload")loadFriends();
+  else if(act==="copy"){try{await navigator.clipboard.writeText(fmtCode(st.share.id));fMsg("Code kopiert.")}catch(err){fMsg("Dein Code: "+fmtCode(st.share.id))}}
+  else if(act==="link"){const url=shareLink(),text=`Schau dir meine Aktien-Merkliste an („${st.share.name}“):`;
+    if(navigator.share){try{await navigator.share({title:"Aktien-Swipe",text,url})}catch(err){}}
+    else{try{await navigator.clipboard.writeText(url);fMsg("Einladungslink kopiert: "+url)}catch(err){fMsg("Dein Einladungslink: "+url)}}}
+});
+$("frb").addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="fcode")addFriend(e.target.value);if(e.target.id==="fname")startShare()}});
+const _list=list;list=function(){_list();const bd=$("tbd");bd.hidden=!st.liked.length;bd.textContent=st.liked.length;if(st.share)queueSync();renderFriends()};
+setTabUI(["swipe","quiz","list","stats","friends"].includes(st.tab)?st.tab:st.mode);
 render(true);setMode(st.mode);
+// Einladungslink: …/#f=CODE fügt den Freund hinzu
+function inviteFromHash(){const m=location.hash.match(/^#f=([A-Za-z0-9]{8})$/);if(m){history.replaceState(null,"",location.pathname+location.search);addFriend(m[1].toUpperCase(),true)}}
+inviteFromHash();addEventListener("hashchange",inviteFromHash);
+renderFriends();if(st.tab==="friends"||matchMedia("(min-width:900px)").matches)loadFriends();
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude|anthropic/.test(location.hostname)){try{
   // updateViaCache "none": sw.js nie aus dem Browser-Zwischenspeicher holen, damit Updates sofort erkannt werden
   const had=!!navigator.serviceWorker.controller,t0=Date.now();let done=false;
