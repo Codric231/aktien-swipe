@@ -3,6 +3,9 @@
 // Endpunkte:
 //   GET /quote?s=SAP.DE,AAPL,...   -> { quotes: { "SAP.DE": { price, prev, change, changePct, currency, time, exchange, name, spark } } }
 //   GET /news?q=SAP%20Aktie        -> { items: [ { title, link, source, time } ] }
+//   GET /lists?ids=CODE1,CODE2     -> { lists: { CODE1: { name, liked, upd } | null } }   (Merklisten von Freunden)
+//   POST /list {id,token,name,liked} -> eigene Merkliste speichern; {id,token,remove:true} löscht sie
+//   Für die Freundeslisten braucht der Dienst einen KV-Speicher mit dem Namen LISTS (siehe wrangler.toml).
 // Einrichtung: siehe ANLEITUNG.md
 
 // Nur diese Webseiten dürfen den Dienst abfragen. Eigene Adresse hier eintragen, falls abweichend.
@@ -19,12 +22,15 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowed = ALLOWED_ORIGINS.includes(origin);
     const cors = allowed ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {};
-    if (request.method === "OPTIONS") return new Response(null, { status: allowed ? 204 : 403, headers: { ...cors, "Access-Control-Allow-Methods": "GET", "Access-Control-Max-Age": "86400" } });
-    if (request.method !== "GET") return json({ error: "Nur GET" }, 405, cors);
+    if (request.method === "OPTIONS") return new Response(null, { status: allowed ? 204 : 403, headers: { ...cors, "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" } });
+    if (request.method !== "GET" && request.method !== "POST") return json({ error: "Nur GET und POST" }, 405, cors);
     if (origin && !allowed) return json({ error: "Diese Webseite ist nicht freigeschaltet" }, 403, cors);
 
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/list" && request.method === "POST") return json(...await saveList(request, env), cors);
+      if (url.pathname === "/lists") return json(...await getLists(url, env), cors);
+      if (request.method !== "GET") return json({ error: "Nur GET" }, 405, cors);
       if (url.pathname === "/quote") {
         const syms = (url.searchParams.get("s") || "").split(",").map(s => s.trim()).filter(s => /^[A-Za-z0-9.\-^=]{1,20}$/.test(s)).slice(0, MAX_SYMBOLS);
         if (!syms.length) return json({ error: "Parameter s fehlt" }, 400, cors);
@@ -43,6 +49,50 @@ export default {
     }
   },
 };
+
+// ---------- Freundeslisten ----------
+// Jede Merkliste liegt unter ihrem Freundescode. Ändern darf sie nur, wer das geheime Token kennt (gespeichert wird nur dessen Hash).
+const CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;          // 8 Zeichen ohne leicht verwechselbare (0, O, 1, I)
+const TICKER_RE = /^[A-Za-z0-9.\- ]{1,12}$/;
+const MAX_LIKED = 400, MAX_IDS = 40;
+
+async function sha256(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function noStore(env) {
+  return !env || !env.LISTS ? [{ error: "Freundeslisten sind im Live-Dienst noch nicht eingerichtet (KV-Speicher LISTS fehlt)." }, 503] : null;
+}
+
+async function saveList(request, env) {
+  const miss = noStore(env); if (miss) return miss;
+  let b; try { b = await request.json(); } catch (e) { return [{ error: "Ungültige Daten" }, 400]; }
+  const id = String(b.id || ""), token = String(b.token || "");
+  if (!CODE_RE.test(id) || !/^[a-f0-9]{32,64}$/.test(token)) return [{ error: "Ungültiger Code" }, 400];
+  const key = "l:" + id, th = await sha256(token);
+  const old = await env.LISTS.get(key, "json");
+  if (old && old.th !== th) return [{ error: "Dieser Code gehört zu einem anderen Gerät" }, 403];
+  if (b.remove) { if (old) await env.LISTS.delete(key); return [{ ok: true, removed: true }, 200]; }
+  const name = String(b.name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 24);
+  if (!name) return [{ error: "Bitte einen Spitznamen angeben" }, 400];
+  const liked = [...new Set((Array.isArray(b.liked) ? b.liked : []).map(String).filter(t => TICKER_RE.test(t)))].slice(0, MAX_LIKED);
+  const rec = { name, liked, upd: Date.now(), th };
+  await env.LISTS.put(key, JSON.stringify(rec));
+  return [{ ok: true, upd: rec.upd }, 200];
+}
+
+async function getLists(url, env) {
+  const miss = noStore(env); if (miss) return miss;
+  const ids = [...new Set((url.searchParams.get("ids") || "").split(",").map(s => s.trim().toUpperCase()).filter(s => CODE_RE.test(s)))].slice(0, MAX_IDS);
+  if (!ids.length) return [{ error: "Parameter ids fehlt" }, 400];
+  const out = {};
+  await Promise.all(ids.map(async id => {
+    const r = await env.LISTS.get("l:" + id, "json");
+    out[id] = r ? { name: r.name, liked: r.liked, upd: r.upd } : null;   // Token-Hash wird nie herausgegeben
+  }));
+  return [{ lists: out }, 200];
+}
 
 function json(obj, status, headers) {
   return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers } });
