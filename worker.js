@@ -3,7 +3,7 @@
 // Endpunkte:
 //   GET /quote?s=SAP.DE,AAPL,...   -> { quotes: { "SAP.DE": { price, prev, change, changePct, currency, time, exchange, name, spark } } }
 //   GET /news?q=SAP%20Aktie        -> { items: [ { title, link, source, time } ] }
-// Einrichtung: siehe live-worker/ANLEITUNG.md
+// Einrichtung: siehe ANLEITUNG.md
 
 // Nur diese Webseiten dürfen den Dienst abfragen. Eigene Adresse hier eintragen, falls abweichend.
 const ALLOWED_ORIGINS = [
@@ -91,26 +91,72 @@ async function quote(sym) {
   return { error: lastErr || "Kurs nicht verfügbar" };
 }
 
+// Newsquellen der Reihe nach: Google News, Bing News, Yahoo Finance. Fällt eine aus, springt die nächste ein.
 async function news(q) {
-  const u = `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:14d")}&hl=de&gl=DE&ceid=DE:de`;
-  const r = await fetch(u, { headers: { "User-Agent": UA } });
-  if (!r.ok) return { error: "Newsquelle antwortet mit " + r.status };
-  const xml = await r.text();
-  const items = [];
+  const errors = [];
+  for (const [name, fn] of [["Google", googleNews], ["Bing", bingNews], ["Yahoo", yahooNews]]) {
+    try {
+      const items = await fn(q);
+      if (items.length) {
+        items.sort((a, b) => (b.time || 0) - (a.time || 0));
+        return { items: items.slice(0, 8) };
+      }
+      errors.push(name + ": keine Treffer");
+    } catch (e) {
+      errors.push(name + ": " + (e && e.message || e));
+    }
+  }
+  return errors.every(e => /keine Treffer/.test(e)) ? { items: [] } : { error: "Newsquellen nicht erreichbar (" + errors.join(", ") + ")" };
+}
+
+async function getText(u) {
+  const r = await fetch(u, { headers: { "User-Agent": UA, "Accept-Language": "de-DE,de;q=0.9" } });
+  if (!r.ok) throw new Error("antwortet mit " + r.status);
+  return r.text();
+}
+
+function rssItems(xml) {
+  const out = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
     const it = m[1];
     const get = tag => { const x = it.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`)); return x ? decode(x[1]) : ""; };
-    const source = get("source");
-    let title = get("title");
-    if (source && title.endsWith(" - " + source)) title = title.slice(0, -(source.length + 3));
-    const link = get("link");
-    if (!title || !/^https?:\/\//.test(link)) continue;
     const t = Date.parse(get("pubDate"));
-    items.push({ title, link, source, time: isNaN(t) ? null : t });
-    if (items.length >= 8) break;
+    out.push({ title: get("title"), link: get("link"), source: get("source") || get("News:Source"), time: isNaN(t) ? null : t });
   }
-  items.sort((a, b) => (b.time || 0) - (a.time || 0));
-  return { items };
+  return out;
+}
+
+function clean(items) {
+  return items.filter(i => i.title && /^https?:\/\//.test(i.link)).slice(0, 8);
+}
+
+async function googleNews(q) {
+  const xml = await getText(`https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:14d")}&hl=de&gl=DE&ceid=DE:de`);
+  return clean(rssItems(xml).map(i => {
+    if (i.source && i.title.endsWith(" - " + i.source)) i.title = i.title.slice(0, -(i.source.length + 3));
+    return i;
+  }));
+}
+
+async function bingNews(q) {
+  const xml = await getText(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=de-DE&cc=DE&mkt=de-DE&qft=sortbydate%3d%221%22`);
+  return clean(rssItems(xml).map(i => {
+    // Bing verpackt Links in eine Weiterleitung; die echte Adresse steht im Parameter url
+    try { const u = new URL(i.link); const real = u.searchParams.get("url"); if (real && /^https?:\/\//.test(real)) i.link = real; } catch (e) {}
+    if (!i.source) { try { i.source = new URL(i.link).hostname.replace(/^www\./, ""); } catch (e) {} }
+    return i;
+  }));
+}
+
+async function yahooNews(q) {
+  const term = q.replace(/["“”]/g, "").replace(/\s+Aktie$/i, "").trim();
+  for (const host of ["query2.finance.yahoo.com", "query1.finance.yahoo.com"]) {
+    const r = await fetch(`https://${host}/v1/finance/search?q=${encodeURIComponent(term)}&quotesCount=0&newsCount=8&lang=de-DE&region=DE`, { headers: { "User-Agent": UA, "Accept": "application/json" } });
+    if (!r.ok) continue;
+    const d = await r.json();
+    return clean((d.news || []).map(n => ({ title: n.title || "", link: n.link || "", source: n.publisher || "", time: n.providerPublishTime ? n.providerPublishTime * 1000 : null })));
+  }
+  throw new Error("antwortet nicht");
 }
 
 function decode(s) {
