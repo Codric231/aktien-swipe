@@ -430,3 +430,5 @@ aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
 @media(max-width:420px){.qchips .rk{display:none}}
 @media(max-width:360px){header h1{font-size:20px}.stats{gap:10px}.stats b{font-size:16px}.hrow{gap:8px 12px}.tabs button{font-size:10.5px;letter-spacing:-.2px}}
 @media(prefers-reduced-motion:reduce){.card,.inner,.metro *,.qxp b{transition:none}.qcard{animation:none!important}}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--blue)}
