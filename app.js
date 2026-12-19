@@ -207,7 +207,7 @@ function go(dir){
   stage.classList.remove("y","n");stage.classList.add(dir>0?"y":"n");
   if(dir>0&&!st.liked.includes(t))st.liked.push(t);
   try{navigator.vibrate&&navigator.vibrate(dir>0?14:8)}catch(e){}
-  st.seen[t]=dir>0?1:0;st.hist.push([t,dir>0]);if(st.hist.length>50)st.hist.shift();st.queue.shift();save();
+  st.seen[t]=dir>0?1:0;if(st.met)st.met.sw++;st.hist.push([t,dir>0]);if(st.hist.length>50)st.hist.shift();st.queue.shift();save();
   setTimeout(()=>{busy=false;stage.classList.remove("y","n");render(true)},320);
 }
 $("yes").onclick=()=>go(1);$("no").onclick=()=>go(-1);
@@ -307,7 +307,7 @@ $("quiz").onclick=e=>{
   const b=e.target.closest("[data-o]");if(b)answer(+b.dataset.o)};
 function answer(i){
   if(!Q||Q.a!==null||Q.sum)return;Q.a=i;const z=st.quiz,ok=Q.opts[i].ok;
-  const L0=lvl(z.xp);z.n++;z.rd.i++;
+  const L0=lvl(z.xp);z.n++;z.rd.i++;if(st.met)st.met.q++;
   if(ok){z.ok++;z.streak++;z.best=Math.max(z.best,z.streak);const pts=10+(z.streak>=3?5:0);z.xp+=pts;z.rd.ok++;z.rd.xp+=pts;Q.praise=pick(PRAISE)+` +${pts}`}
   else z.streak=0;
   const L1=lvl(z.xp);if(L1>L0)Q.up=L1;
@@ -537,12 +537,12 @@ function openSettings(){
 <li><i>Edit code</i> öffnen, den gesamten Inhalt der Datei <code>worker.js</code> aus dem GitHub-Repository einfügen → <i>Deploy</i>.</li>
 <li>Die angezeigte Adresse (<code>…workers.dev</code>) kopieren und hier eintragen.</li></ol>
 <p>Der Dienst antwortet nur dieser App. Läuft die App unter einer anderen Adresse, trage sie oben in <code>worker.js</code> bei <code>ALLOWED_ORIGINS</code> ein.</p></details></div>
-<div class="setbox" id="devbox"></div><div class="setbox" id="bakbox"></div><div class="setbox"><button class="btn" data-intro>Einführung nochmal zeigen</button></div>`);
-  renderDev();renderBak();
+<div class="setbox" id="recbox"></div><div class="setbox" id="devbox"></div><div class="setbox" id="bakbox"></div><div class="setbox" id="metbox"></div><div class="setbox"><button class="btn" data-intro>Einführung nochmal zeigen</button></div>`);
+  renderDev();renderBak();renderRec();renderMet();
   $("lsave").onclick=async()=>{
     const v=$("liveurl").value.trim();
     if(v&&!/^https:\/\/[^\s/]+/.test(v)){$("lres").textContent="Bitte eine vollständige Adresse mit https:// eingeben.";return}
-    st.liveUrl=v?baseUrl(v):"";save();if(v)$("liveurl").value=st.liveUrl;renderDev();
+    st.liveUrl=v?baseUrl(v):"";save();if(v)$("liveurl").value=st.liveUrl;renderDev();renderRec();renderMet();
     if(!v){$("lres").textContent="Gelöscht.";return}
     $("lres").textContent="Teste Verbindung …";
     try{const d=await api("/quote?s=SAP.DE");if(!d||!d.quotes)throw new Error("Unter dieser Adresse läuft kein Aktien-Swipe-Live-Dienst.");const q=d.quotes["SAP.DE"];$("lres").textContent=q&&!q.error?`Verbindung klappt ✓ SAP: ${money(q.price,q.currency)}`:"Dienst erreichbar, aber kein Kurs: "+((q&&q.error)||"unbekannt")}
@@ -575,7 +575,8 @@ const newToken=()=>[...rnd(16)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const fmtCode=c=>c.slice(0,4)+" "+c.slice(4);
 const AVC=["#e6261f","#0a5cff","#c98a00","#00a05a","#7a3cff","#0e1116"];
 const avColor=n=>AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
-const shareLink=()=>location.origin+location.pathname+"#f="+st.share.id;
+const withU=()=>liveUrl()?"&u="+encodeURIComponent(liveUrl()):"";
+const shareLink=()=>location.origin+location.pathname+"#f="+st.share.id+withU();
 let fState={busy:false,msg:"",err:false},syncT=null,syncMsg="";
 async function apiPost(path,body){
   const base=liveUrl();if(!base)throw new Error("setup");
@@ -677,6 +678,14 @@ $("frb").addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="fc
 const _list=list;list=function(){_list();const bd=$("tbd");bd.hidden=!st.liked.length;bd.textContent=st.liked.length;if(st.share)queueSync();renderFriends()};
 setTabUI(["swipe","quiz","list","stats","friends"].includes(st.tab)?st.tab:st.mode);
 render(true);setMode(st.mode);
+// Links können die Adresse des Live-Dienstes mitbringen (&u=… oder nur #u=…). Übernommen wird sie nur, wenn noch keine eingetragen ist.
+function liveFromHash(){
+  const m=location.hash.match(/^(#.*?)(?:^#|&)u=([^&]+)$/)||location.hash.match(/^()#u=([^&]+)$/);if(!m)return;
+  let u="";try{u=baseUrl(decodeURIComponent(m[2]))}catch(e){}
+  if(u&&!liveUrl()){st.liveUrl=u;save();if(typeof metPing==="function")setTimeout(metPing,1500)}
+  history.replaceState(null,"",location.pathname+location.search+(m[1]&&m[1]!=="#"?m[1]:""));
+}
+liveFromHash();addEventListener("hashchange",liveFromHash);
 // Einladungslink: …/#f=CODE fügt den Freund hinzu
 function inviteFromHash(){const m=location.hash.match(/^#f=([A-Za-z0-9]{8})$/);if(m){history.replaceState(null,"",location.pathname+location.search);addFriend(m[1].toUpperCase(),true)}}
 inviteFromHash();addEventListener("hashchange",inviteFromHash);
@@ -914,7 +923,7 @@ function genDuel(seed){return seeded(seed,()=>{const out=[],used=new Set();let l
 st.duels=st.duels||{};st.myName=st.myName||"";
 let D=null;
 const myName=()=>st.myName||(st.share&&st.share.name)||"";
-const duelLink=(seed,score)=>location.origin+location.pathname+`#d=${seed.toString(36)}&p=${score}&n=${encodeURIComponent(myName()||"Jemand")}`;
+const duelLink=(seed,score)=>location.origin+location.pathname+`#d=${seed.toString(36)}&p=${score}&n=${encodeURIComponent(myName()||"Jemand")}`+withU();
 const verdict=(a,b,nb)=>a>b?"Du gewinnst!":a<b?`${esc(nb)} gewinnt.`:"Unentschieden!";
 function openDuel(seed,from){
   const rec=st.duels[seed];
@@ -993,4 +1002,41 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
   // Kommt direkt nach dem Start eine neue Fassung an, einmal neu laden, damit alle Dateien zusammenpassen
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done&&Date.now()-t0<15000&&$("ov").hidden){done=true;location.reload()}});
 }catch(e){}}
+
+// ---------- App weiterempfehlen (Link bringt die Live-Adresse mit) ----------
+function renderRec(){
+  const b=$("recbox");if(!b)return;
+  if(!liveUrl()){b.hidden=true;return}b.hidden=false;
+  b.innerHTML=`<h3>App an Freunde schicken</h3><p class="small">Mit diesem Link haben Freunde gleich Live-Kurse, Freundeslisten und Geräte-Abgleich, ohne etwas einzutragen.</p><div class="dbtns"><button class="btn pri" id="recgo">Link teilen</button></div><p class="lmeta" id="recmsg" role="status"></p>`;
+  $("recgo").onclick=async()=>{const url=location.origin+location.pathname+"#u="+encodeURIComponent(liveUrl());
+    const how=await shareOrCopy(url,"Aktien-Swipe","Wisch dich durch 220 Aktien und finde heraus, womit die Firmen ihr Geld verdienen:");
+    $("recmsg").textContent=how==="copied"?"Link kopiert ✓":how==="fail"?"Dein Link: "+url:""};
+}
+
+// ---------- Anonyme Nutzungszählung ----------
+// Höchstens einmal am Tag: Startwoche, ob es die erste Meldung in Woche n ist, Wischer und Quizantworten seit der letzten Meldung.
+// Keine Kennung, keine Aktien, keine Namen. Abschaltbar in den Einstellungen; bei „Do Not Track“ wird nichts gesendet.
+const APPV="2026-12";
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dnum=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const noTrack=()=>navigator.doNotTrack==="1"||navigator.globalPrivacyControl===true;
+if(!st.met){const t=new Date(),m=new Date(t);m.setDate(t.getDate()-(t.getDay()+6)%7);st.met={s:dstr(t),c:dstr(m),last:"",wk:-1,sw:0,q:0};save()}
+let metBusy=false;
+async function metPing(){
+  const M=st.met;if(metBusy||!M||M.off||noTrack()||!liveUrl())return;
+  const t=dstr(new Date());if(M.last===t)return;
+  const k=Math.floor((dnum(t)-dnum(M.s))/7),n=k>M.wk?k:-1;
+  metBusy=true;
+  try{const r=await fetch(liveUrl()+"/m",{method:"POST",headers:{"Content-Type":"application/json"},body:J({c:M.c,n,sw:M.sw,q:M.q,v:APPV}),keepalive:true});
+    if(r.ok){M.last=t;if(n>=0)M.wk=n;M.sw=0;M.q=0;save()}}catch(e){}
+  metBusy=false;
+}
+function renderMet(){
+  const b=$("metbox");if(!b)return;const on=!st.met.off;
+  b.innerHTML=`<h3>Anonyme Nutzungszählung</h3><p class="small">Einmal am Tag meldet die App ${liveUrl()?"deinem Live-Dienst":"dem Live-Dienst"}, dass sie benutzt wurde: in welcher Woche du angefangen hast, wie oft seitdem gewischt und im Quiz geantwortet wurde, und die App-Version. Keine Kennung, keine Aktien, keine Namen. So sieht man, ob Leute wiederkommen.</p>
+<label class="chk"><input type="checkbox" id="meton"${on?" checked":""}> Zählung erlauben</label>${noTrack()?`<p class="small">Dein Browser bittet darum, nicht gezählt zu werden („Do Not Track“). Deshalb sendet die App nichts.</p>`:""}${liveUrl()?`<p class="small"><a href="${esc(liveUrl())}/stats" target="_blank" rel="noopener">Auswertung ansehen ↗</a></p>`:""}`;
+  $("meton").onchange=e=>{st.met.off=!e.target.checked;save();if(!st.met.off)metPing()};
+}
+metPing();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")metPing()});
 }
