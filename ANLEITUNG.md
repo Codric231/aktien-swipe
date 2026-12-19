@@ -13,4 +13,10 @@ Wichtig: Der Dienst antwortet nur auf Anfragen von `https://codric231.github.io`
 Hinweise:
 - Yahoo-Finance und Google-News-RSS sind keine offiziellen, garantierten Schnittstellen. Sie können sich ändern oder zeitweise Anfragen ablehnen.
 - Kurse können je nach Börse verzögert sein.
-- Wird für eine Aktie kein Kurs gefunden, stimmt vermutlich das Börsenkürzel nicht. Die Zuordnung steht in `index.html` in der Tabelle `YS`.
+- Wird für eine Aktie kein Kurs gefunden, stimmt vermutlich das Börsenkürzel nicht. Die Zuordnung steht in `app.js` in der Tabelle `YS`.
+
+Nutzungszählung:
+- Jede App meldet höchstens einmal am Tag an `/m`: Startwoche, ob es die erste Meldung in Woche n ist, Zahl der Wischer und Quizantworten seit der letzten Meldung, App-Version. Keine Kennung, keine IP, keine Aktien. Die Einträge löschen sich nach 200 Tagen selbst.
+- Auswertung: `https://DEIN-DIENST.workers.dev/stats` (als JSON: `/stats?format=json`).
+- Soll nur du die Auswertung sehen: in Cloudflare beim Worker unter **Settings → Variables and Secrets** eine Variable `STATS_KEY` mit einem eigenen Wort anlegen. Dann geht die Seite nur noch mit `/stats?k=DEINWORT`.
+- Jede Meldung ist ein Schreibvorgang im KV-Speicher. Die kostenlose Stufe erlaubt 1.000 pro Tag, das reicht für einige hundert tägliche Nutzer.
