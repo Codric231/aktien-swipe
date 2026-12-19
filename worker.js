@@ -8,6 +8,8 @@
 //   POST /list {id,token,name,liked} -> eigene Merkliste speichern; {id,token,remove:true} löscht sie
 //   GET /sync?id=HASH              -> { v, upd, blob } | { v:0 }   (verschlüsselter Geräte-Abgleich)
 //   POST /sync {id,v,blob}         -> speichert, wenn v zur gespeicherten Version passt (sonst 409 mit aktuellem Stand); {id,remove:true} löscht
+//   POST /m {c,n,sw,q,v}          -> anonyme Tagesmeldung der App (ohne Kennung, ohne IP)
+//   GET /stats                     -> Auswertung als Webseite (/stats?format=json als JSON). Mit Variable STATS_KEY nur mit ?k=STATS_KEY
 //   Für die Freundeslisten und den Geräte-Abgleich braucht der Dienst einen KV-Speicher mit dem Namen LISTS (siehe wrangler.toml).
 // Einrichtung: siehe ANLEITUNG.md
 
@@ -34,7 +36,9 @@ export default {
       if (url.pathname === "/list" && request.method === "POST") return json(...await saveList(request, env), cors);
       if (url.pathname === "/lists") return json(...await getLists(url, env), cors);
       if (url.pathname === "/sync") return json(...await (request.method === "POST" ? saveSync(request, env) : getSync(url, env)), cors);
+      if (url.pathname === "/m" && request.method === "POST") return json(...await saveMetric(request, env), cors);
       if (request.method !== "GET") return json({ error: "Nur GET" }, 405, cors);
+      if (url.pathname === "/stats") return await stats(url, env);
       if (url.pathname === "/quote") {
         const syms = (url.searchParams.get("s") || "").split(",").map(s => s.trim()).filter(s => /^[A-Za-z0-9.\-^=]{1,20}$/.test(s)).slice(0, MAX_SYMBOLS);
         if (!syms.length) return json({ error: "Parameter s fehlt" }, 400, cors);
@@ -273,4 +277,87 @@ function decode(s) {
   return s.replace(/^<!\[CDATA\[|\]\]>$/g, "").replace(/<[^>]+>/g, "")
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, "&").trim();
+}
+
+// ---------- Anonyme Nutzungszählung ----------
+// Jedes Gerät meldet höchstens einmal am Tag: Woche des Messbeginns (Montag), ob es die erste Meldung in Woche n seit
+// Messbeginn ist, und wie oft seit der letzten Meldung gewischt bzw. im Quiz geantwortet wurde. Es gibt keine Geräte-
+// oder Nutzerkennung, keine IP und keine Aktien. Jede Meldung ist ein eigener KV-Eintrag (Daten in den Metadaten)
+// und löscht sich nach 200 Tagen selbst.
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MET_TTL = 200 * 86400;
+let metWin = 0, metCount = 0;                     // grobe Bremse pro Worker-Instanz gegen Dauerfeuer
+const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
+const int = (v, lo, hi) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
+
+async function saveMetric(request, env) {
+  const miss = noStore(env); if (miss) return miss;
+  const now = Date.now(), min = Math.floor(now / 60000);
+  if (min !== metWin) { metWin = min; metCount = 0; }
+  if (++metCount > 60) return [{ error: "Zu viele Meldungen" }, 429];
+  let b; try { b = await request.json(); } catch (e) { return [{ error: "Ungültige Daten" }, 400]; }
+  const c = String(b.c || "");
+  const age = (now - Date.parse(c + "T00:00:00Z")) / 86400000;
+  if (!DAY_RE.test(c) || !(age > -2 && age < 400)) return [{ error: "Ungültige Daten" }, 400];
+  const meta = { c, n: int(b.n, -1, 60), sw: int(b.sw, 0, 5000), q: int(b.q, 0, 2000), v: String(b.v || "").slice(0, 12) };
+  const rnd = [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, "0")).join("");
+  await env.LISTS.put("m:" + isoDay(now) + ":" + rnd, "1", { expirationTtl: MET_TTL, metadata: meta });
+  return [{ ok: true }, 200];
+}
+
+async function stats(url, env) {
+  if (env && env.STATS_KEY && url.searchParams.get("k") !== env.STATS_KEY) return json({ error: "Schlüssel fehlt" }, 403, {});
+  const miss = noStore(env); if (miss) return json(...miss, {});
+  const rows = []; let cursor;
+  for (let i = 0; i < 20; i++) {                  // höchstens 20.000 Meldungen auswerten
+    const r = await env.LISTS.list({ prefix: "m:", cursor });
+    for (const k of r.keys) if (k.metadata) rows.push({ d: k.name.slice(2, 12), ...k.metadata });
+    if (r.list_complete || !r.cursor) break; cursor = r.cursor;
+  }
+  const data = aggregate(rows, Date.now());
+  if (url.searchParams.get("format") === "json") return json(data, 200, {});
+  return new Response(statsPage(data), { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'", "X-Robots-Tag": "noindex" } });
+}
+
+function aggregate(rows, now) {
+  const today = isoDay(now), days = [];
+  for (let i = 29; i >= 0; i--) days.push(isoDay(now - i * 86400000));
+  const byDay = Object.fromEntries(days.map(d => [d, { day: d, active: 0, neu: 0, sw: 0, q: 0 }]));
+  const coh = {}; let sw = 0, q = 0, neu = 0;
+  for (const r of rows) {
+    sw += r.sw || 0; q += r.q || 0; if (r.n === 0) neu++;
+    const b = byDay[r.d]; if (b) { b.active++; b.sw += r.sw || 0; b.q += r.q || 0; if (r.n === 0) b.neu++; }
+    if (r.n >= 0 && r.n <= 12) { const w = coh[r.c] = coh[r.c] || []; w[r.n] = (w[r.n] || 0) + 1; }
+  }
+  const last7 = days.slice(-7).map(d => byDay[d].active);
+  const cohorts = Object.keys(coh).sort().reverse().map(c => {
+    const w = coh[c], base = w[0] || 0, weeks = Math.floor((now - Date.parse(c + "T00:00:00Z")) / (7 * 86400000));
+    return { week: c, devices: base, back: Array.from({ length: Math.min(weeks, 8) }, (_, i) => w[i + 1] || 0) };
+  });
+  return { today, reports: rows.length, devices: neu, activeToday: byDay[today].active, avg7: Math.round(last7.reduce((a, b) => a + b, 0) / 7 * 10) / 10, swipes: sw, quiz: q, days: days.map(d => byDay[d]), cohorts };
+}
+
+function statsPage(s) {
+  const e = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const de = d => d.slice(8, 10) + "." + d.slice(5, 7) + ".";
+  const n = v => Number(v).toLocaleString("de-DE");
+  const max = Math.max(1, ...s.days.map(d => d.active));
+  const pct = (a, b) => b ? Math.round(a / b * 100) + " %" : "–";
+  const cohRows = s.cohorts.map(c => `<tr><td>ab ${e(de(c.week))}</td><td>${c.devices}</td>${Array.from({ length: 8 }, (_, i) => i < c.back.length ? `<td title="${c.back[i]} Geräte" style="background:rgba(232,37,26,${c.devices ? (c.back[i] / c.devices * .8).toFixed(2) : 0})">${pct(c.back[i], c.devices)}</td>` : "<td></td>").join("")}</tr>`).join("");
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aktien-Swipe: Nutzung</title>
+<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff;color:#111}@media(prefers-color-scheme:dark){body{background:#16191c;color:#eef1f3}td,th{border-color:#343b41!important}}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}h1{font-size:30px;line-height:1.1;margin:0 0 4px}h2{font-size:20px;margin:28px 0 8px}p{margin:4px 0;color:#6b747c}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.k div{background:rgba(127,140,150,.15);border-radius:8px;padding:10px 12px}.k b{display:block;font-size:28px;line-height:1.1}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #999}.bars i{flex:1;background:#e8251a;min-height:1px;position:relative}.bars i.n{background:#111}@media(prefers-color-scheme:dark){.bars i.n{background:#eef1f3}}
+.sc{overflow-x:auto}table{border-collapse:collapse;font-size:14px;min-width:560px}td,th{border:1px solid #ddd;padding:5px 7px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}</style></head><body><main>
+<h1>Wer wischt noch?</h1><p>Stand ${e(de(s.today))} (UTC). Anonyme Tagesmeldungen, jedes Gerät höchstens einmal am Tag. Zwei Geräte derselben Person zählen doppelt.</p>
+<div class="k"><div><b>${n(s.devices)}</b>Geräte gezählt</div><div><b>${n(s.activeToday)}</b>aktiv heute</div><div><b>${n(s.avg7)}</b>aktiv pro Tag (Ø 7 Tage)</div><div><b>${n(s.swipes)}</b>Karten gewischt</div><div><b>${n(s.quiz)}</b>Quizfragen</div></div>
+<h2>Aktive Geräte pro Tag, letzte 30 Tage</h2><div class="bars">${s.days.map(d => `<i style="height:${d.active / max * 100}%" title="${e(de(d.day))}: ${d.active} aktiv, davon ${d.neu} neu, ${d.sw} gewischt"></i>`).join("")}</div>
+<p>${e(de(s.days[0].day))} bis ${e(de(s.today))}</p>
+<div class="sc"><table style="min-width:0"><tr><th>Tag</th><th>aktiv</th><th>davon neu</th><th>gewischt</th><th>Quiz</th></tr>${s.days.slice(-14).reverse().map(d => `<tr><td>${e(de(d.day))}</td><td>${d.active}</td><td>${d.neu}</td><td>${n(d.sw)}</td><td>${n(d.q)}</td></tr>`).join("")}</table></div>
+<p>Gewischt und Quiz werden mit der nächsten Tagesmeldung nachgereicht, stehen also meist einen Tag später da.</p>
+<h2>Kommen sie wieder?</h2><p>Zeilen: Woche, in der die Geräte dazukamen. Spalten: Anteil davon, der in Woche 1, 2, 3 … danach die App wieder geöffnet hat.</p>
+<div class="sc"><table><tr><th>Start</th><th>Geräte</th>${Array.from({ length: 8 }, (_, i) => `<th>Wo. ${i + 1}</th>`).join("")}</tr>${cohRows || '<tr><td colspan="10">Noch keine Daten. Öffne die App einmal, dann erscheint hier der erste Eintrag.</td></tr>'}</table></div>
+<p style="margin-top:14px">Gemeldet wird nur: Startwoche, ob die App in dieser Woche schon gemeldet hat, Zahl der Wischer und Quizantworten seit der letzten Meldung und die App-Version. Keine Kennung, keine IP, keine Aktiennamen.</p>
+</main></body></html>`;
 }
