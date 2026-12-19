@@ -334,18 +334,20 @@ $("sector").value=st.sec;
 $("sector").onchange=e=>{st.sec=e.target.value;refilter()};
 
 function bind(el){
-  let sx=0,sy=0,dx=0,dy=0,down=false;
+  let sx=0,sy=0,dx=0,dy=0,down=false,t0=0,maxd=0;
   const yes=el.querySelector(".stamp.yes"),no=el.querySelector(".stamp.no");
-  // Fingerwackeln bis 12px zählt noch als Tippen (Umdrehen); erst danach bewegt sich die Karte
+  // Fingerwackeln bis 12px zählt noch als Tippen (Umdrehen); erst danach bewegt sich die Karte.
+  // Auf der Rückseite dreht nur ein kurzes, ruhiges Antippen zurück: Ziehen, Wischen oder langes Drücken lassen sie offen.
   let moving=false;
-  el.addEventListener("pointerdown",e=>{if(busy||e.target.closest("[data-bio]"))return;down=true;moving=false;sx=e.clientX;sy=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId)});
-  el.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;
-    if(!moving&&Math.hypot(dx,dy)>12)moving=true;
+  el.addEventListener("pointerdown",e=>{if(busy||e.target.closest("[data-bio]"))return;down=true;moving=false;sx=e.clientX;sy=e.clientY;dx=dy=0;t0=performance.now();maxd=0;el.setPointerCapture(e.pointerId)});
+  el.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;maxd=Math.max(maxd,Math.hypot(dx,dy));
+    if(!moving&&maxd>12)moving=true;
     if(moving){el.classList.add("drag");el.style.transform=`translate(${dx}px,${dy*.3}px) rotate(${dx/18}deg)`;
       const a=Math.min(Math.abs(dx)/110,1);yes.style.opacity=dx>0?a:0;no.style.opacity=dx<0?a:0;
       stage.classList.toggle("y",dx>40);stage.classList.toggle("n",dx<-40)}});
-  const end=()=>{if(!down)return;down=false;el.classList.remove("drag");
-    if(!moving){el.classList.toggle("flip");return}
+  const end=e=>{if(!down)return;down=false;el.classList.remove("drag");
+    if(!moving){if(e.type==="pointerup"&&(!el.classList.contains("flip")||(maxd<8&&performance.now()-t0<400)))el.classList.toggle("flip");return}
+    if(e.type==="pointercancel")dx=0;
     if(Math.abs(dx)>110)go(dx>0?1:-1);
     else{el.style.transform="";yes.style.opacity=no.style.opacity=0;stage.classList.remove("y","n")}};
   el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
@@ -525,9 +527,11 @@ async function loadListQuotes(btn){
 }
 function alertBox(msg){openOv(`<div class="setbox"><h2 class="ch">Hinweis</h2><p>${esc(msg)}</p></div>`)}
 $("lqb").onclick=e=>loadListQuotes(e.currentTarget);
-function openSettings(){
-  openOv(`<div class="setbox"><h2 class="ch">Einstellungen</h2>
-<label for="liveurl"><b>Adresse deines Live-Dienstes</b></label>
+function openSettings(open){
+  const lu=liveUrl();open=typeof open==="string"?open:lu?"":"live";
+  openOv(`<div class="setbox sets"><h2 class="ch">Einstellungen</h2>
+<details class="sopt" id="so-live"><summary><b>Live-Dienst</b><span id="so-live-s">${lu?"verbunden":"nicht eingerichtet"}</span></summary><div class="sbody">
+<label for="liveurl">Adresse deines Live-Dienstes</label>
 <input id="liveurl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://aktien-swipe.DEIN-NAME.workers.dev" value="${esc(st.liveUrl||"")}">
 <div class="row2"><button class="btn pri" id="lsave">Speichern & testen</button></div>
 <p id="lres" class="lmeta" role="status"></p>
@@ -536,13 +540,18 @@ function openSettings(){
 <li>Im Dashboard: <i>Workers &amp; Pages</i> → <i>Create</i> → <i>Create Worker</i>, Name z. B. <code>aktien-swipe-live</code> → <i>Deploy</i>.</li>
 <li><i>Edit code</i> öffnen, den gesamten Inhalt der Datei <code>worker.js</code> aus dem GitHub-Repository einfügen → <i>Deploy</i>.</li>
 <li>Die angezeigte Adresse (<code>…workers.dev</code>) kopieren und hier eintragen.</li></ol>
-<p>Der Dienst antwortet nur dieser App. Läuft die App unter einer anderen Adresse, trage sie oben in <code>worker.js</code> bei <code>ALLOWED_ORIGINS</code> ein.</p></details></div>
-<div class="setbox" id="recbox"></div><div class="setbox" id="devbox"></div><div class="setbox" id="bakbox"></div><div class="setbox" id="metbox"></div><div class="setbox"><button class="btn" data-intro>Einführung nochmal zeigen</button></div>`);
+<p>Der Dienst antwortet nur dieser App. Läuft die App unter einer anderen Adresse, trage sie oben in <code>worker.js</code> bei <code>ALLOWED_ORIGINS</code> ein.</p></details></div></details>
+<details class="sopt" id="so-rec"><summary><b>App an Freunde schicken</b></summary><div class="sbody" id="recbox"></div></details>
+<details class="sopt" id="so-dev"><summary><b>Geräte abgleichen</b><span id="so-dev-s"></span></summary><div class="sbody" id="devbox"></div></details>
+<details class="sopt" id="so-bak"><summary><b>Sicherung als Datei</b></summary><div class="sbody" id="bakbox"></div></details>
+<details class="sopt" id="so-met"><summary><b>Nutzungszählung</b><span id="so-met-s"></span></summary><div class="sbody" id="metbox"></div></details>
+<button class="slink" data-intro><b>Einführung nochmal zeigen</b></button></div>`);
   renderDev();renderBak();renderRec();renderMet();
+  if(open&&$("so-"+open))$("so-"+open).open=true;
   $("lsave").onclick=async()=>{
     const v=$("liveurl").value.trim();
     if(v&&!/^https:\/\/[^\s/]+/.test(v)){$("lres").textContent="Bitte eine vollständige Adresse mit https:// eingeben.";return}
-    st.liveUrl=v?baseUrl(v):"";save();if(v)$("liveurl").value=st.liveUrl;renderDev();renderRec();renderMet();
+    st.liveUrl=v?baseUrl(v):"";save();if(v)$("liveurl").value=st.liveUrl;$("so-live-s").textContent=st.liveUrl?"verbunden":"nicht eingerichtet";renderDev();renderRec();renderMet();
     if(!v){$("lres").textContent="Gelöscht.";return}
     $("lres").textContent="Teste Verbindung …";
     try{const d=await api("/quote?s=SAP.DE");if(!d||!d.quotes)throw new Error("Unter dieser Adresse läuft kein Aktien-Swipe-Live-Dienst.");const q=d.quotes["SAP.DE"];$("lres").textContent=q&&!q.error?`Verbindung klappt ✓ SAP: ${money(q.price,q.currency)}`:"Dienst erreichbar, aber kein Kurs: "+((q&&q.error)||"unbekannt")}
@@ -799,13 +808,14 @@ function devStop(del){
 function renderDev(){
   const box=$("devbox");if(!box)return;
   const m=dState.msg?`<p class="fmsg ${dState.err?"err":"ok"}" role="status">${esc(dState.msg)}</p>`:"";
+  const ss=$("so-dev-s");if(ss){ss.textContent=st.dev?"aktiv":"aus";ss.className=st.dev?"on":""}
   if(!st.dev){
-    box.innerHTML=`<h3>Geräte abgleichen</h3><p class="lmeta">Merkliste, Notizen, Quiz-Fortschritt und Freunde auf Handy und Computer gleich halten. Alles wird vorher in der App verschlüsselt, der Live-Dienst kann nichts davon lesen.</p>${m}
+    box.innerHTML=`<p class="lmeta">Merkliste, Notizen, Quiz-Fortschritt und Freunde auf Handy und Computer gleich halten. Alles wird vorher in der App verschlüsselt, der Live-Dienst kann nichts davon lesen.</p>${m}
 ${liveUrl()?`<button class="btn pri" data-dv="start">Abgleich einrichten</button>
-<label for="dcode"><b>Schon auf einem anderen Gerät eingerichtet?</b></label><div class="row2"><input id="dcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code, z. B. ABCD-EFGH-JKLM-NPQR" value="${esc(box.dataset.pending||"")}"><button class="btn" data-dv="join">Verbinden</button></div>`:`<p class="lmeta"><b>Dafür brauchst du deinen Live-Dienst.</b> Trag oben seine Adresse ein.</p>`}`;
+<label for="dcode"><b>Schon auf einem anderen Gerät eingerichtet?</b></label><div class="row2"><input id="dcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code, z. B. ABCD-EFGH-JKLM-NPQR" value="${esc(box.dataset.pending||"")}"><button class="btn" data-dv="join">Verbinden</button></div>`:`<p class="lmeta"><b>Dafür brauchst du deinen Live-Dienst.</b> Trag ihn oben unter „Live-Dienst“ ein.</p>`}`;
   }else{
     const ago=st.dev.at?(Date.now()-st.dev.at<60000?"gerade eben":"vor "+Math.round((Date.now()-st.dev.at)/60000)+" Min."):"noch nie";
-    box.innerHTML=`<h3>Geräte abgleichen <span class="on">aktiv</span></h3><p class="lmeta">Zuletzt abgeglichen: ${ago}. Änderungen werden automatisch nach ein paar Sekunden übertragen.</p>${m}
+    box.innerHTML=`<p class="lmeta">Zuletzt abgeglichen: ${ago}. Änderungen werden automatisch nach ein paar Sekunden übertragen.</p>${m}
 <div class="dcode" aria-label="Dein Abgleich-Code">${fmtDev(st.dev.code)}</div>
 <p class="lmeta">Behandle den Code wie ein Passwort: Wer ihn hat, sieht deine Merkliste und Notizen. Schick ihn nur an dich selbst.</p>
 <div class="dbtns"><button class="btn pri" data-dv="link">Link fürs andere Gerät</button><button class="btn" data-dv="copy">Code kopieren</button><button class="btn" data-dv="now">Jetzt abgleichen</button></div>
@@ -825,8 +835,8 @@ function devFromHash(){
   history.replaceState(null,"",location.pathname+location.search);
   const code=cleanDev(m[1]);
   if(m[2]&&!liveUrl()){const u=baseUrl(decodeURIComponent(m[2]));if(u){st.liveUrl=u;save()}}
-  if(st.dev&&st.dev.code===code){openSettings();dState={msg:"Dieses Gerät ist schon verbunden.",err:false};renderDev();return}
-  openSettings();const box=$("devbox");
+  if(st.dev&&st.dev.code===code){openSettings("dev");dState={msg:"Dieses Gerät ist schon verbunden.",err:false};renderDev();return}
+  openSettings("dev");const box=$("devbox");
   if(st.dev){dState={msg:"Dieses Gerät gleicht schon mit einem anderen Code ab. Beende das zuerst, um zu wechseln.",err:true};renderDev();return}
   box.dataset.pending=fmtDev(code);dState={msg:"Tippe auf „Verbinden“, um dieses Gerät mit deinem anderen zu verbinden. Merklisten werden zusammengeführt, nichts geht verloren.",err:false};renderDev();
 }
@@ -974,7 +984,7 @@ renderFriends();
 // ---------- Sicherung als Datei ----------
 function renderBak(){
   const box=$("bakbox");if(!box)return;
-  box.innerHTML=`<h3>Sicherung als Datei</h3><p class="lmeta">Speichert Merkliste, Notizen, Quiz-Fortschritt und Freunde in einer Datei. Beim Einspielen wird zusammengeführt, nichts wird gelöscht.${st.lastBak?` Letzte Sicherung: ${esc(new Date(st.lastBak).toLocaleDateString("de-DE"))}.`:""}</p>
+  box.innerHTML=`<p class="lmeta">Speichert Merkliste, Notizen, Quiz-Fortschritt und Freunde in einer Datei. Beim Einspielen wird zusammengeführt, nichts wird gelöscht.${st.lastBak?` Letzte Sicherung: ${esc(new Date(st.lastBak).toLocaleDateString("de-DE"))}.`:""}</p>
 <div class="dbtns"><button class="btn pri" data-bk="save">Sicherung speichern</button><button class="btn" data-bk="load">Sicherung einspielen</button></div>
 <input type="file" id="bakfile" accept="application/json,.json" hidden><p id="bakmsg" class="fmsg" hidden role="status"></p>`;
   const msg=(t,err)=>{const p=$("bakmsg");p.hidden=false;p.className="fmsg "+(err?"err":"ok");p.textContent=t};
@@ -1006,8 +1016,8 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 // ---------- App weiterempfehlen (Link bringt die Live-Adresse mit) ----------
 function renderRec(){
   const b=$("recbox");if(!b)return;
-  if(!liveUrl()){b.hidden=true;return}b.hidden=false;
-  b.innerHTML=`<h3>App an Freunde schicken</h3><p class="small">Mit diesem Link haben Freunde gleich Live-Kurse, Freundeslisten und Geräte-Abgleich, ohne etwas einzutragen.</p><div class="dbtns"><button class="btn pri" id="recgo">Link teilen</button></div><p class="lmeta" id="recmsg" role="status"></p>`;
+  const d=$("so-rec");if(d)d.hidden=!liveUrl();if(!liveUrl())return;
+  b.innerHTML=`<p class="lmeta">Mit diesem Link haben Freunde gleich Live-Kurse, Freundeslisten und Geräte-Abgleich, ohne etwas einzutragen.</p><div class="dbtns"><button class="btn pri" id="recgo">Link teilen</button></div><p class="lmeta" id="recmsg" role="status"></p>`;
   $("recgo").onclick=async()=>{const url=location.origin+location.pathname+"#u="+encodeURIComponent(liveUrl());
     const how=await shareOrCopy(url,"Aktien-Swipe","Wisch dich durch 220 Aktien und finde heraus, womit die Firmen ihr Geld verdienen:");
     $("recmsg").textContent=how==="copied"?"Link kopiert ✓":how==="fail"?"Dein Link: "+url:""};
@@ -1032,10 +1042,11 @@ async function metPing(){
   metBusy=false;
 }
 function renderMet(){
-  const b=$("metbox");if(!b)return;const on=!st.met.off;
-  b.innerHTML=`<h3>Anonyme Nutzungszählung</h3><p class="small">Einmal am Tag meldet die App ${liveUrl()?"deinem Live-Dienst":"dem Live-Dienst"}, dass sie benutzt wurde: in welcher Woche du angefangen hast, wie oft seitdem gewischt und im Quiz geantwortet wurde, und die App-Version. Keine Kennung, keine Aktien, keine Namen. So sieht man, ob Leute wiederkommen.</p>
-<label class="chk"><input type="checkbox" id="meton"${on?" checked":""}> Zählung erlauben</label>${noTrack()?`<p class="small">Dein Browser bittet darum, nicht gezählt zu werden („Do Not Track“). Deshalb sendet die App nichts.</p>`:""}${liveUrl()?`<p class="small"><a href="${esc(liveUrl())}/stats" target="_blank" rel="noopener">Auswertung ansehen ↗</a></p>`:""}`;
-  $("meton").onchange=e=>{st.met.off=!e.target.checked;save();if(!st.met.off)metPing()};
+  const b=$("metbox");if(!b)return;const on=!st.met.off&&!noTrack();
+  const ss=$("so-met-s");if(ss)ss.textContent=on?"an":"aus";
+  b.innerHTML=`<p class="lmeta">Einmal am Tag meldet die App ${liveUrl()?"deinem Live-Dienst":"dem Live-Dienst"}, dass sie benutzt wurde: in welcher Woche du angefangen hast, wie oft seitdem gewischt und im Quiz geantwortet wurde, und die App-Version. Keine Kennung, keine Aktien, keine Namen. So sieht man, ob Leute wiederkommen.</p>
+<label class="chk"><input type="checkbox" id="meton"${on?" checked":""}> Zählung erlauben</label>${noTrack()?`<p class="lmeta">Dein Browser bittet darum, nicht gezählt zu werden („Do Not Track“). Deshalb sendet die App nichts.</p>`:""}${liveUrl()?`<p class="lmeta"><a href="${esc(liveUrl())}/stats" target="_blank" rel="noopener">Auswertung ansehen ↗</a></p>`:""}`;
+  $("meton").onchange=e=>{st.met.off=!e.target.checked;save();renderMet();if(!st.met.off)metPing()};
 }
 metPing();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")metPing()});
