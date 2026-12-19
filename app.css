@@ -432,3 +432,16 @@ aside li small.nt{font-style:italic;color:var(--ink);opacity:.75}
 @media(prefers-reduced-motion:reduce){.card,.inner,.metro *,.qxp b{transition:none}.qcard{animation:none!important}}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
 .chk input{width:22px;height:22px;margin:0;accent-color:var(--blue)}
+.sets{gap:0}.sets .ch{margin-bottom:6px}
+.setbox details.sopt{border-top:2px solid var(--line);padding:0}
+.sopt>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}
+.sopt>summary::-webkit-details-marker{display:none}
+.sopt>summary b{flex:1}
+.sopt>summary span{font-size:14px;font-weight:600;color:var(--mut)}
+.sopt>summary span.on{font-size:12px;background:var(--green);color:#fff;border-radius:99px;padding:2px 9px}
+.sopt>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin-right:4px}
+.sopt[open]>summary::after{transform:translateY(3px) rotate(-135deg)}
+.sopt>summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.sbody{display:grid;gap:10px;padding:0 0 18px}
+.slink{display:flex;align-items:center;width:100%;min-height:56px;padding:0;margin:0;border:0;border-top:2px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.sopt>summary::after{transition:none}}
