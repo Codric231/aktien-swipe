@@ -2,10 +2,13 @@
 // Liefert aktuelle Kurse (Yahoo-Finance-Chartdaten) und Börsennews (Google-News-RSS, deutsch) für die App.
 // Endpunkte:
 //   GET /quote?s=SAP.DE,AAPL,...   -> { quotes: { "SAP.DE": { price, prev, change, changePct, currency, time, exchange, name, spark } } }
+//   GET /history?s=SAP.DE&range=1y -> { currency, points: [[zeit_ms, schlusskurs], ...] }   (Tageskurse; range 1mo|3mo|6mo|1y|2y|5y)
 //   GET /news?q=SAP%20Aktie        -> { items: [ { title, link, source, time } ] }
 //   GET /lists?ids=CODE1,CODE2     -> { lists: { CODE1: { name, liked, upd } | null } }   (Merklisten von Freunden)
 //   POST /list {id,token,name,liked} -> eigene Merkliste speichern; {id,token,remove:true} löscht sie
-//   Für die Freundeslisten braucht der Dienst einen KV-Speicher mit dem Namen LISTS (siehe wrangler.toml).
+//   GET /sync?id=HASH              -> { v, upd, blob } | { v:0 }   (verschlüsselter Geräte-Abgleich)
+//   POST /sync {id,v,blob}         -> speichert, wenn v zur gespeicherten Version passt (sonst 409 mit aktuellem Stand); {id,remove:true} löscht
+//   Für die Freundeslisten und den Geräte-Abgleich braucht der Dienst einen KV-Speicher mit dem Namen LISTS (siehe wrangler.toml).
 // Einrichtung: siehe ANLEITUNG.md
 
 // Nur diese Webseiten dürfen den Dienst abfragen. Eigene Adresse hier eintragen, falls abweichend.
@@ -30,12 +33,19 @@ export default {
     try {
       if (url.pathname === "/list" && request.method === "POST") return json(...await saveList(request, env), cors);
       if (url.pathname === "/lists") return json(...await getLists(url, env), cors);
+      if (url.pathname === "/sync") return json(...await (request.method === "POST" ? saveSync(request, env) : getSync(url, env)), cors);
       if (request.method !== "GET") return json({ error: "Nur GET" }, 405, cors);
       if (url.pathname === "/quote") {
         const syms = (url.searchParams.get("s") || "").split(",").map(s => s.trim()).filter(s => /^[A-Za-z0-9.\-^=]{1,20}$/.test(s)).slice(0, MAX_SYMBOLS);
         if (!syms.length) return json({ error: "Parameter s fehlt" }, 400, cors);
         const entries = await Promise.all(syms.map(async s => [s, await cached(ctx, "q:" + s, 60, () => quote(s))]));
         return json({ quotes: Object.fromEntries(entries) }, 200, cors);
+      }
+      if (url.pathname === "/history") {
+        const s = url.searchParams.get("s") || "", range = url.searchParams.get("range") || "1y";
+        if (!/^[A-Za-z0-9.\-^=]{1,20}$/.test(s)) return json({ error: "Parameter s fehlt" }, 400, cors);
+        if (!["1mo", "3mo", "6mo", "1y", "2y", "5y"].includes(range)) return json({ error: "Ungültiger Zeitraum" }, 400, cors);
+        return json(await cached(ctx, "h:" + s + ":" + range, 3600, () => history(s, range)), 200, cors);
       }
       if (url.pathname === "/news") {
         const q = (url.searchParams.get("q") || "").slice(0, 120);
@@ -94,6 +104,37 @@ async function getLists(url, env) {
   return [{ lists: out }, 200];
 }
 
+// ---------- Geräte-Abgleich ----------
+// Die App verschlüsselt ihre Daten selbst (AES-GCM, Schlüssel aus dem Abgleich-Code). Hier liegt nur ein unlesbarer Block.
+// Die id ist ein Hash des Codes; wer den Code nicht kennt, findet und entschlüsselt nichts.
+const SYNC_ID_RE = /^[a-f0-9]{64}$/;
+const MAX_BLOB = 300000;
+
+async function getSync(url, env) {
+  const miss = noStore(env); if (miss) return miss;
+  const id = url.searchParams.get("id") || "";
+  if (!SYNC_ID_RE.test(id)) return [{ error: "Ungültiger Abgleich-Code" }, 400];
+  const r = await env.LISTS.get("s:" + id, "json");
+  return [r ? { v: r.v, upd: r.upd, blob: r.blob } : { v: 0 }, 200];
+}
+
+async function saveSync(request, env) {
+  const miss = noStore(env); if (miss) return miss;
+  let b; try { b = await request.json(); } catch (e) { return [{ error: "Ungültige Daten" }, 400]; }
+  const id = String(b.id || "");
+  if (!SYNC_ID_RE.test(id)) return [{ error: "Ungültiger Abgleich-Code" }, 400];
+  const key = "s:" + id;
+  if (b.remove) { await env.LISTS.delete(key); return [{ ok: true, removed: true }, 200]; }
+  const blob = String(b.blob || "");
+  if (!blob || blob.length > MAX_BLOB || !/^[A-Za-z0-9+/=.]+$/.test(blob)) return [{ error: "Ungültige oder zu große Daten" }, 400];
+  const cur = await env.LISTS.get(key, "json");
+  const v = cur ? cur.v : 0;
+  if (Number(b.v) !== v) return [{ error: "conflict", v, upd: cur && cur.upd, blob: cur && cur.blob }, 409];
+  const rec = { v: v + 1, upd: Date.now(), blob };
+  await env.LISTS.put(key, JSON.stringify(rec));
+  return [{ ok: true, v: rec.v, upd: rec.upd }, 200];
+}
+
 function json(obj, status, headers) {
   return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers } });
 }
@@ -139,6 +180,25 @@ async function quote(sym) {
     };
   }
   return { error: lastErr || "Kurs nicht verfügbar" };
+}
+
+// Tagesschlusskurse für den Verlauf seit dem Merken
+async function history(sym, range) {
+  let lastErr = "";
+  for (const host of ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]) {
+    const r = await fetch(`https://${host}/v8/finance/chart/${encodeURIComponent(sym)}?range=${range}&interval=1d`, { headers: { "User-Agent": UA, "Accept": "application/json" } });
+    if (!r.ok) { lastErr = r.status === 404 ? "Kein Kurs für dieses Kürzel gefunden" : "Kursquelle antwortet mit " + r.status; if (r.status === 404) break; continue; }
+    const d = await r.json();
+    const res = d && d.chart && d.chart.result && d.chart.result[0];
+    if (!res || !res.timestamp) { lastErr = "Kein Verlauf gefunden"; continue; }
+    let cur = res.meta && res.meta.currency, div = 1;
+    if (cur === "GBp" || cur === "GBX") { div = 100; cur = "GBP"; }
+    if (cur === "ILA") { div = 100; cur = "ILS"; }
+    const closes = (res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || [];
+    const points = res.timestamp.map((t, i) => [t * 1000, closes[i]]).filter(p => typeof p[1] === "number").map(p => [p[0], Math.round(p[1] / div * 10000) / 10000]);
+    return { currency: cur, points };
+  }
+  return { error: lastErr || "Verlauf nicht verfügbar" };
 }
 
 // Newsquellen der Reihe nach: Google News, Bing News, Yahoo Finance. Fällt eine aus, springt die nächste ein.
