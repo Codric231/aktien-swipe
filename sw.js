@@ -1,7 +1,8 @@
-// Offline-Cache für Aktien-Swipe. Bei Änderungen an den App-Dateien VERSION erhöhen.
-const VERSION = "aktien-swipe-v6";
+// Offline-Cache für Aktien-Swipe. App-Dateien (HTML, JS, CSS) kommen immer zuerst frisch aus dem Netz,
+// deshalb muss VERSION nur erhöht werden, wenn sich die Liste FILES ändert.
+const VERSION = "aktien-swipe-v7";
 const FONT = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap";
-const FILES = ["./", "index.html", "data.js", "data2.js", "extra.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const FILES = ["./", "index.html", "app.css", "app.js", "data.js", "data2.js", "extra.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   // cache: "reload" umgeht den Browser-Zwischenspeicher, damit wirklich die neue Fassung gespeichert wird
@@ -34,7 +35,16 @@ self.addEventListener("fetch", e => {
     }));
     return;
   }
-  // Übrige App-Dateien: sofort aus dem Cache, im Hintergrund aktualisieren
+  // App-Dateien (JS, CSS, Manifest): ebenfalls zuerst Netz, damit HTML, CSS und JS immer zusammenpassen
+  if (/\.(js|css|html|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(caches.open(VERSION).then(c => {
+      const net = fetch(req, { cache: "no-cache" }).then(res => { if (res.ok) c.put(req, res.clone()); return res; });
+      const slow = new Promise(r => setTimeout(r, 4000)).then(() => c.match(req, { ignoreSearch: true }));
+      return Promise.race([net.catch(() => c.match(req, { ignoreSearch: true })), slow.then(hit => hit || net)]).then(res => res || net);
+    }));
+    return;
+  }
+  // Bilder: sofort aus dem Cache, im Hintergrund aktualisieren
   e.respondWith(caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true }).then(hit => {
     const net = fetch(req, { cache: "no-cache" }).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
     return hit || net;
